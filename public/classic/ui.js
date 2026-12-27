@@ -32,6 +32,7 @@ $('#sound').onclick=()=>{
 if(!document.fullscreenEnabled)$('#fullscreen').style.display='none';
 $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Fullscreen unavailable')}};
 function drawMap(canvas){
+ if(station.ext)return station.ext.map(canvas);
  if(china())return chinaMap(canvas);
  let g=canvas.getContext('2d'),large=canvas.id==='large';g.save();g.scale(canvas.width/450,canvas.height/450);
  const X=x=>225+15*x,Z=z=>385-14*z;
@@ -59,36 +60,21 @@ function openBox(title,html){
 }
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}};
-function directory(){
- openBox('Choose a station',stations.map((s,i)=>'<button class="opt '+(station===s?'selected':'')+'" data-s="'+i+'"><span>'+s.name+'<small>'+s.places.length+' destinations</small></span><span class="codes">'+codes(s)+'</span></button>').join('')+'<p class="small">Three Singapore MRT stations are available for practice.</p>');
- section.querySelectorAll('button').forEach(b=>b.onclick=()=>choose(stations[b.dataset.s]))
-}
 function norm(s){return s.toLowerCase().replace(/[’' .&-]/g,'')}
-function choose(s){
- openBox('Where are you going?','<input type="search" placeholder="Search places or an exit letter" aria-label="Search places or an exit letter"><div id="options"></div>');
- let input=section.querySelector('input');
- function list(){
- let q=norm(input.value),html='';
- for(let st of (q?[s,...stations.filter(i=>i!==s)]:[s])){
- let items='';
- st.places.forEach((p,i)=>{
- if(q.length===1&&/^[a-h]$/.test(q)){if(p[1].toLowerCase()!==q) return}
- else if(q&&!norm(p[0]+' '+(p[3]||'')+' '+st.name+' exit '+p[1]).includes(q)&&!(q.length===1&&p[1].toLowerCase()===q))return;
- items+='<button class="opt '+(p===dest?'selected':'')+'" data-s="'+stations.indexOf(st)+'" data-p="'+i+'">'+'<span>'+p[0]+(st===stations[2]?'<small>'+homeLine(p[1])+' · '+(p[1]==='H'?'Directions only':symbols[p[1]][0])+'</small>':'')+'</span>'+badge(p[1])+'</button>'
- });
- if(items)html+='<p class="small">'+st.name+' MRT</p>'+(st===stations[0]&&q==='exite'?'<p>Exit E has a reported closure. For Sands Expo, use D.</p>':'')+items;
- }
- $('#options').innerHTML=html||'<p>No matching destination in these three stations.</p><button class="opt" id="all">Show '+s.name+' destinations</button>';
- if($('#all'))$('#all').onclick=()=>{input.value='';list()};
- section.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{let st=stations[b.dataset.s];pick(st,st.places[b.dataset.p])})
- }
- list();input.oninput=list;input.onkeydown=e=>{if(e.key==='Enter')section.querySelector('[data-p]')?.click()}
-}
+const directory=()=>window.finder.stations(),choose=s=>window.finder.search(s);
 $('#station').onclick=directory;$('#choose').onclick=()=>choose(station);
-$('#ne4').onclick=()=>selectLine('NE4');
-$('#dt19').onclick=()=>selectLine('DT19');
+// The two arrival buttons are shared by every interchange that has a 3D walk.
+function setLines(lines,current){
+ ['#ne4','#dt19'].forEach((id,i)=>{
+  let el=$(id),[code,name,color]=lines[i];
+  el.innerHTML='<b>'+code+'</b>'+name;el.style.setProperty('--line',color);
+  el.setAttribute('aria-label',name+' Line '+code);el.setAttribute('aria-pressed',String(code===current));
+  el.onclick=()=>station.ext?station.ext.line(code):selectLine(code)
+ })
+}
 $('#platform').onclick=platformOptions;
 $('#map').onclick=()=>{
+ if(station.ext)return station.ext.overview();
  if(china())return cnOverview();
  openBox('Practice map','<canvas id="large" width="810" height="810"></canvas><p class="small">The blue marker shows your position in the simulation. The yellow square is your exit. This layout is illustrative.</p>'+Object.keys(station.exits).map(c=>'<button class="opt" data-e="'+c+'">'+station.exits[c]+badge(c)+'</button>').join(''));
  drawMap($('#large'));section.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{modal.close();start(station,station.places.find(p=>p[1]===b.dataset.e))})
@@ -97,10 +83,12 @@ function sources(){
  return '<p class="small">Exit references for '+station.name+'<br><a href="https://www.lta.gov.sg/map/mrt/'+station.lta+'.html" target="_blank" rel="noopener">LTA exit directory</a> · <a href="'+station.info+'" target="_blank" rel="noopener">Land Transport Guru</a>'+(station.source?' · <a href="'+station.source+'" target="_blank" rel="noopener">'+station.ref+'</a> · <a href="'+station.link+'" target="_blank" rel="noopener">Gardens by the Bay</a>':'')+'</p>'
 }
 function help(){
+ if(station.ext)return station.ext.help();
  openBox('How to use Exit Lah!', '<p>Choose the line you arrived on at Chinatown. For Downtown Line trains, you can also choose your platform using the previous stop. Your line stays selected when you change destination. Tap the destination name to find an exit. Tap <b>Steps</b> for directions you can read in the station.</p><p>In the simulation, use <b>Auto-walk</b> or move with the joystick, WASD or arrow keys. Drag the view to look around. The crosshair faces the selected path. Tap the map to explore exits.</p><p><b>Practice only</b></p><p>Chinatown’s B1 halls are generated from a schematic based on published diagrams and photos. The E–G passage shows how the exits connect. Its shape and length are illustrative. Bayfront and Bugis use a generic hall. Distances, turns, signs and fixtures are approximate. The map does not track you. Check actual station signs and staff notices for changes.</p><p>'+station.note+'</p>'+(china()?cnReferences():'')+sources())
 }
 $('#help').onclick=help;$('#note').onclick=help;
 function steps(done=false){
+ if(station.ext)return station.ext.steps(done);
  if(china())return cnDetails(done);
  let c=dest[1],which=station===stations[1]?('ABC'.includes(c)?'East West Line':'Downtown Line'):station===stations[2]?('AG'.includes(c)?(c==='A'?'North East Line':'Downtown Line'):''):'B1';
  openBox(done?'You reached Exit '+c:'Directions from '+station.name,'<div class="row">'+badge(c)+' <strong>'+dest[0]+'</strong></div>'+
@@ -114,21 +102,23 @@ function start(s,p,base=null){
  let rebuild=s!==station||!faces.length;
  station=s;dest=p;walk=paused=arrived=false;wasPaid=true;keys={};stepsTaken=0;
  Object.assign(cam,{x:0,y:1.56,z:0,a:0,p:0});
- $('#arrival').hidden=$('#symbol').hidden=!china();
- $('#note').textContent=china()?'B1 practice · Schematic layout':'Practice mode · Illustrative layout';
- if(china()){
+ $('#arrival').hidden=!china()&&!s.ext;$('#symbol').hidden=!china();
+ $('#note').textContent=s.ext?s.ext.note:china()?'B1 practice · Schematic layout':'Practice mode · Illustrative layout';
+ if(s.ext)s.ext.start(base);
+ else if(china()){
   originHall=base||originHall;
   updateArrival();
   cnSetup(startingHall(p[1]));
  }
  else if(rebuild){build();prepareNav()}else entrySigns()
- if(!china())plan();$('#stname').textContent=s.name;$('#codes').innerHTML=codes(s);
- $('#place').textContent=p[0];$('#sign').innerHTML=sign(p[1]);action();dirty=true;refresh()
+ if(!china()&&!s.ext)plan();$('#stname').textContent=s.name;$('#codes').innerHTML=codes(s);
+ $('#place').textContent=p[0];$('#sign').innerHTML=sign(s.ext?s.ext.exit():p[1]);action();dirty=true;refresh()
 }
 $('#reset').onclick=()=>{start(station,dest,originHall);toast('Back at the start')};
 $('#center').onclick=()=>{if(arrived)return steps(true);if(needsRestart())return $('#reset').click();plan();cam.a=bearing();cam.p=0;dirty=true};
 $('#play').onclick=()=>{if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();walk=true;paused=false;action();beep(480)};
 function refresh(){
+ if(station.ext)return station.ext.refresh();
  if(china())return cnRefresh();
  let d=distance([cam.x,cam.z],exitPos[dest[1]]),paid=cam.z<9.2;
  if(!paid&&wasPaid){beep(980);beep(1320,.12,.04,.1)}wasPaid=paid;
@@ -177,10 +167,11 @@ function tick(now){
  }
  }}
  let moving=walk||!!moved||!!drag||keys.arrowright||keys.arrowleft;
+ if(window.view3d&&!modal.open&&!document.hidden)dirty=true;
  if(dirty||active&&!moving){
  stepsTaken+=moved;cam.y=1.56+(moved?.022*sin(stepsTaken*7):0);
  refresh();render(!!moving);dirty=false;active=moving
  }
  requestAnimationFrame(tick)
 }
-requestAnimationFrame(()=>{start(station,dest);render(false);dirty=false;$('#loading').remove();requestAnimationFrame(tick)})
+function boot(){start(station,dest);render(false);dirty=false;$('#loading').remove();requestAnimationFrame(tick)}

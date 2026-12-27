@@ -30,6 +30,7 @@ function path(a,b,publicOnly=false){
  let res=[b];while(last>=0){res.unshift(corners[last]);last=prev[last]}res.unshift(a);return res
 }
 function plan(){
+ if(station.ext)return station.ext.plan();
  if(china())return cnPlan();
  let pos=[cam.x,cam.z],goal=exitPos[dest[1]],pts=[pos];
  if(cam.z<6.55)pts.push([0,6.6]);
@@ -45,10 +46,12 @@ function plan(){
  for(let i=route.length-2;i>=1;i--)if(distance(route[i-1],route[i+1])>distance(route[i-1],route[i])+distance(route[i],route[i+1])-.00001)route.splice(i,1);
 }
 function bearing(){
+ if(station.ext)return station.ext.bearing();
  let t=route[1]||exitPos[currentExit()];
  return Math.atan2(t[0]-cam.x,t[1]-cam.z)
 }
 function autoStep(dt){
+ if(station.ext)return station.ext.step(dt);
  let delta=bearing()-cam.a;
  delta=Math.atan2(sin(delta),cos(delta));
  cam.a+=clamp(delta,-dt*3.6,dt*3.6);cam.p*=Math.max(0,1-dt*7);

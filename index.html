@@ -3,10 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Exit Lah! – Singapore MRT exit guide</title>
+<meta name="description" content="Find the right MRT exit for any place in Singapore, then practise the walk in 3D.">
+<link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#fff">
 <link rel="stylesheet" href="/src/style.css">
 </head><body>
-<canvas id="scene" aria-label="First-person MRT practice concourse. Drag to look around, use arrow keys to walk or choose Auto-walk."></canvas>
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="scene" aria-label="First-person MRT concourse. Drag to look around, use arrow keys to walk or choose Auto-walk."></canvas>
 <div id="shade"></div>
 <header class="float">
 <div class="brand"><span class="icon" data-i="train"></span>Exit Lah!</div>
@@ -36,4 +39,5 @@
 <dialog id="modal" aria-labelledby="heading"><div class="title"><h2 id="heading"></h2><button class="round" id="close" aria-label="Close" data-i="x"></button></div><section></section></dialog>
 <div id="loading"><i data-i="train"></i>Preparing the concourse…</div>
 <script src="/classic/engine.js"></script><script src="/classic/data.js"></script><script src="/classic/art.js"></script><script src="/classic/world.js"></script><script src="/classic/nav.js"></script><script src="/classic/chinatown.js"></script><script src="/classic/plan.js"></script><script src="/classic/architecture.js"></script><script src="/classic/atlas.js"></script><script src="/classic/gpu.js"></script><script src="/classic/ui.js"></script>
+<script type="module" src="/src/main.js"></script>
 </body></html>

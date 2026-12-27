@@ -26,7 +26,7 @@ function box(x,y,z,w,h,d,front,side=front,top=side,back=front){
  flat(l,a,r,b,y+h,top);if(y>0)flat(l,a,r,b,y,side)
 }
 function obstacle(x,z,w,d){solids.push([x-w/2-.22,z-d/2-.22,x+w/2+.22,z+d/2+.22])}
-function allowed(x,z){return (china()?x>chinaBounds[0]+.25&&z>chinaBounds[1]+.25&&x<chinaBounds[2]-.25&&z<chinaBounds[3]-.25:x>-11.65&&x<11.65&&z>-3.55&&z<24.7)&&!solids.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3])}
+function allowed(x,z){if(station.ext)return station.ext.allowed(x,z);return (china()?x>chinaBounds[0]+.25&&z>chinaBounds[1]+.25&&x<chinaBounds[2]-.25&&z<chinaBounds[3]-.25:x>-11.65&&x<11.65&&z>-3.55&&z<24.7)&&!solids.some(r=>x>r[0]&&x<r[2]&&z>r[1]&&z<r[3])}
 function tri(a,b,c,m){
  if(a[1]>b[1]){let q=a;a=b;b=q}if(b[1]>c[1]){let q=c;c=b;b=q}if(a[1]>b[1]){let q=a;a=b;b=q}
  let ya=Math.max(0,Math.ceil(a[1])),yc=Math.min(H,Math.ceil(c[1]));if(ya>=yc)return;
@@ -78,6 +78,7 @@ function drawFace({p,m,rep,rows}){
  for(let j=2;j<vs.length;j++)tri(vs[0],vs[j-1],vs[j],m);
 }
 function render(moving){
+ if(window.view3d)return window.view3d();
  let w=view.clientWidth,h=view.clientHeight,scale=Math.min(moving?1:Math.max(1.2,devicePixelRatio),Math.sqrt((moving?480000:2440000)/(w*h)));
  let width=Math.round(w*scale),height=Math.round(h*scale);
  if(width!==W||height!==H){view.width=W=width;view.height=H=height;frame=screen2.createImageData(W,H);buf=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H)}

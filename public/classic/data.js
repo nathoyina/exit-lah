@@ -42,6 +42,35 @@ const stations=[
  ["Chinatown Point (street)","E","Continue to street level and look for Chinatown Point."],
  ["Hong Lim Complex","F","Follow signs towards Hong Lim Complex. A street lift is available.","hawker food centre hong lim park"],
  ["ICON Link","H","Continue through the underground connection to ICON Link at Club Street.","clubstreet"]
+ ]},
+ {name:"Orchard",lta:"NSL/NS22-TE14",codes:["NS22","TE14"],color:"#d42e12",info:"https://landtransportguru.net/orchard-station/",
+ note:"Old signs and guides use letters. Exits A, B, C, D and E became 1, 7, 2, 3 and 5 in November 2022. Wheelock Place is now Landmark Orchard.",
+ centre:"1",exits:{1:"Tang Plaza",2:"Orchard Road",3:"Wisma Atria",4:"ION Orchard B1",5:"ION Orchard B2",6:"ION Orchard B1",7:"Orchard Turn",8:"ION Orchard B1",9:"ION Orchard B1",10:"Paterson Road",11:"Orchard Boulevard",12:"Paterson Road",13:"Orchard Boulevard"},
+ // Fifth item: te = exit when arriving on TE14, at = metres east/north of the station origin, goal = walk past the exit.
+ places:[
+ ["Shaw Theatres Lido","1","Stay underground past Exit 1 and take the Scotts underpass to Shaw House. Lido is on Levels 5 and 6.","lido cinema movie imax shaw house",{goal:"shaw",also:"Exit 5 works too: ION Orchard B2, ION Paterson Link, Landmark Orchard, then the underpass to Shaw House."}],
+ ["Shaw House","1","Stay underground past Exit 1 and take the Scotts underpass.","isetan scotts lido",{goal:"shaw",also:"Exit 5 works too: ION Orchard B2, ION Paterson Link, Landmark Orchard, then the underpass."}],
+ ["Isetan Scotts","1","Stay underground past Exit 1 and take the Scotts underpass to Shaw House.","shaw house japanese supermarket",{goal:"shaw",also:"Exit 5 works too, through ION Orchard and Landmark Orchard."}],
+ ["ION Orchard","4","The exit opens straight into the mall at B1. Exits 5, 6, 8 and 9 also connect.","ion mall food opera",{te:"8"}],
+ ["TANGS at Tang Plaza","1","Exit 1 is at Tang Plaza.","tangs tang plaza marriott",{at:[138,112]}],
+ ["Wisma Atria","3","The exit opens straight into the mall at B1.","food republic"],
+ ["Takashimaya (Ngee Ann City)","3","Walk through Wisma Atria B1 and follow signs for Ngee Ann City.","taka kinokuniya"],
+ ["Landmark Orchard","5","Go through ION Orchard B2 and follow signs for the ION Paterson Link.","wheelock place",{te:"11"}],
+ ["Lucky Plaza","1","Go up to Orchard Road and walk past Tang Plaza.","",{at:[241,57]}],
+ ["Paragon","1","Go up to Orchard Road and walk past Tang Plaza and Lucky Plaza.","",{at:[427,-18]}],
+ ["Scotts Square","1","Go up to the street and turn up Scotts Road.","",{at:[140,201]}],
+ ["Grand Hyatt Singapore","1","Go up to the street and walk up Scotts Road.","hotel",{at:[169,261]}],
+ ["Far East Plaza","1","Go up to the street and walk up Scotts Road.","",{at:[235,347]}],
+ ["Mount Elizabeth Hospital","1","Go up to the street and follow signs for Mount Elizabeth.","mt e medical centre"],
+ ["Forum The Shopping Mall","11","Go up to Orchard Boulevard and follow street signs.","toys",{at:[-344,231]}],
+ ["Far East Shopping Centre","11","Go up to Orchard Boulevard and follow street signs.","",{at:[-190,170]}],
+ ["Liat Towers","11","Go up to Orchard Boulevard and follow street signs.","",{at:[-119,122]}],
+ ["voco Orchard Singapore","11","Go up to Orchard Boulevard and follow street signs.","hilton hotel",{at:[-279,203]}],
+ ["Four Seasons Hotel","11","Go up to Orchard Boulevard and follow street signs.","",{at:[-351,136]}],
+ ["Orchard Road (street level)","2","Go straight up to Orchard Road.",""],
+ ["Orchard Turn","7","Go up to Orchard Turn. ION Orchard Level 1 is beside it.",""],
+ ["Paterson Road","12","Go up to Paterson Road. Exit 10 is on the ION Orchard side.",""],
+ ["Orchard Boulevard","13","Go up to Orchard Boulevard.",""]
  ]}
 ];
-let station=stations[2],dest=station.places[0],exitPos={},people=[],props=[],art={},route=[],walk=false,arrived=false;
+let station=stations[3],dest=station.places[0],exitPos={},people=[],props=[],art={},route=[],walk=false,arrived=false;

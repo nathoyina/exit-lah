@@ -113,4 +113,4 @@ function initArt(){
  art.shadow=paint(128,128,g=>{dot(g,'#898c90',64,64,62)});
  people=['#ef9841','#52a4cd','#e96656','#fff4df','#344c87','#80ae90','#eee9dd','#cd6a92'].map((s,i)=>person(s,i%2?'#344255':'#455675',i%3?'#2b2330':'#593d33',i%3?'#efb68e':'#c9835f',i%3!==1,i%2));
 }
-function codeColor(c){return {CC:'#ffb720',DT:'#0052bf',NE:'#8b339f',EW:'#038153'}[c.slice(0,2)]}
+function codeColor(c){return {CC:'#ffb720',DT:'#0052bf',NE:'#8b339f',EW:'#038153',NS:'#d42e12',TE:'#9d5b25'}[c.slice(0,2)]}

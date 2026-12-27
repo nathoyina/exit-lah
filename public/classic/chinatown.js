@@ -157,7 +157,7 @@ function lineSummary(){
  return titleLine(originHall)+(originHall==='DT19'&&dtPlatform?' · Platform '+dtPlatform:'')+' · '+originHall
 }
 function updateArrival(){
- for(let l of ['NE4','DT19'])$('#'+l.toLowerCase()).setAttribute('aria-pressed',String(l===originHall));
+ setLines([['NE4','North East','#80319e'],['DT19','Downtown','#084fc5']],originHall);
  $('#platform').hidden=originHall!=='DT19';
  $('#platformLabel').textContent=dtPlatform?'Platform '+dtPlatform:'Choose platform';
  try{sessionStorage.setItem('cn-arrival',JSON.stringify({line:originHall,platform:dtPlatform}))}catch{}

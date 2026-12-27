@@ -55,8 +55,8 @@ function references() {
   return `<p class="small">Sources: <a target="_blank" rel="noopener" href="${station.info}">Orchard exit directory</a>${shaw} · <a target="_blank" rel="noopener" href="${DATASET}">LTA exit positions</a> · Underground map © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>`;
 }
 
-function drawPlan(canvas) {
-  const big = canvas.width > 500, g = canvas.getContext('2d'), S = canvas.width / 450;
+function drawPlan(canvas, big = canvas.width > 500) {
+  const g = canvas.getContext('2d'), S = canvas.width / 450;
   const k = big ? 0.98 : 2.6, cx = big ? -12 : cam.x, cz = big ? -12 : cam.z;
   const X = x => 225 + (x - cx) * k, Y = z => (big ? 225 : 250) - (z - cz) * k;
   g.save(); g.scale(S, S);
@@ -139,7 +139,16 @@ export function orchardWalk() {
       $('#progress').style.width = (arrived ? 100 : Math.max(2, Math.min(99, 100 - left / total * 100))) + '%';
       drawPlan($('#mini'));
     },
-    map: drawPlan,
+    map: canvas => drawPlan(canvas),
+    // Without WebGL there is no 3D view, so the plan itself fills the screen.
+    flat(canvas, g) {
+      const ratio = Math.min(2, devicePixelRatio || 1), w = canvas.width = Math.round(canvas.clientWidth * ratio), h = canvas.height = Math.round(canvas.clientHeight * ratio);
+      const sheet = document.createElement('canvas');
+      sheet.width = sheet.height = Math.max(w, h);
+      drawPlan(sheet, false);
+      g.drawImage(sheet, (w - sheet.width) / 2, (h - sheet.height) / 2);
+      $('#note').textContent = '3D needs WebGL · Showing the map';
+    },
     overview() {
       openBox('Orchard · Underground', '<canvas id="large" width="900" height="900"></canvas><p class="small">North is up. Passages and exits are at true scale. Tap an exit to walk there.</p>' +
         Object.keys(EXIT_NAMES).map(c => `<button class="opt" data-e="${c}">${station.exits[c]}${badge(c)}</button>`).join('') + references());

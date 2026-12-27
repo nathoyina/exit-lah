@@ -79,6 +79,7 @@ function drawFace({p,m,rep,rows}){
 }
 function render(moving){
  if(window.view3d)return window.view3d();
+ if(station.ext){W=H=0;return station.ext.flat(view,screen2)}
  let w=view.clientWidth,h=view.clientHeight,scale=Math.min(moving?1:Math.max(1.2,devicePixelRatio),Math.sqrt((moving?480000:2440000)/(w*h)));
  let width=Math.round(w*scale),height=Math.round(h*scale);
  if(width!==W||height!==H){view.width=W=width;view.height=H=height;frame=screen2.createImageData(W,H);buf=new Uint32Array(frame.data.buffer);depth=new Float32Array(W*H)}

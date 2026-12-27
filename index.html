@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exit Lah! – Singapore MRT exit guide</title>
+<meta name="theme-color" content="#fff">
+<link rel="stylesheet" href="/src/style.css">
+</head><body>
+<canvas id="scene" aria-label="First-person MRT practice concourse. Drag to look around, use arrow keys to walk or choose Auto-walk."></canvas>
+<div id="shade"></div>
+<header class="float">
+<div class="brand"><span class="icon" data-i="train"></span>Exit Lah!</div>
+<button id="station" aria-label="Choose MRT station"><span id="stname">Chinatown</span><span id="codes"></span><i data-i="down"></i></button>
+</header>
+<nav><button class="round float" id="sound" data-i="mute" title="Turn sound on" aria-label="Turn sound on"></button><button class="round float" id="fullscreen" data-i="full" aria-label="Toggle fullscreen" title="Toggle fullscreen"></button><button class="round float" id="help" data-i="help" aria-label="Help and sources" title="Help and sources"></button></nav>
+<div class="tools">
+<button class="round float" id="reset" data-i="reset" title="Restart route" aria-label="Restart route"></button>
+<button class="round float" id="center" data-i="target" title="Face the route" aria-label="Face the route"></button>
+</div>
+<button id="map" class="float" title="See full practice map" aria-label="Open practice map"><canvas id="mini" width="450" height="450"></canvas><i data-i="expand"></i></button>
+<div id="stick" aria-label="Drag joystick to walk"><div></div></div>
+<main class="float">
+<div id="arrival" hidden>
+<div class="lineTitle"><span id="lineLabel">Arriving on</span><button id="platform" aria-haspopup="dialog"><span id="platformLabel">Choose platform</span><i data-i="down"></i></button></div>
+<div class="lineOptions" role="group" aria-labelledby="lineLabel">
+<button id="ne4" aria-label="North East Line NE4" aria-pressed="true"><b>NE4</b>North East</button>
+<button id="dt19" aria-label="Downtown Line DT19" aria-pressed="false"><b>DT19</b>Downtown</button>
+</div></div><button id="choose" title="Change destination"><span id="sign"></span><span class="endname" id="place"></span><i data-i="down"></i></button>
+<div class="cue"><canvas id="symbol" width="120" height="120" role="img" hidden></canvas><div id="guide" aria-live="polite"></div></div>
+<div class="bar"><div id="progress"></div></div>
+<div class="row"><button id="play" class="primary"></button><button id="steps"><i data-i="list"></i>Steps</button></div>
+</main>
+<div id="hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span><span><i data-i="mouse"></i>Drag to look</span></div>
+<button id="note">Practice mode · Illustrative layout</button>
+<div id="toast" role="status"></div>
+<dialog id="modal" aria-labelledby="heading"><div class="title"><h2 id="heading"></h2><button class="round" id="close" aria-label="Close" data-i="x"></button></div><section></section></dialog>
+<div id="loading"><i data-i="train"></i>Preparing the concourse…</div>
+<script src="/classic/engine.js"></script><script src="/classic/data.js"></script><script src="/classic/art.js"></script><script src="/classic/world.js"></script><script src="/classic/nav.js"></script><script src="/classic/chinatown.js"></script><script src="/classic/plan.js"></script><script src="/classic/architecture.js"></script><script src="/classic/atlas.js"></script><script src="/classic/gpu.js"></script><script src="/classic/ui.js"></script>
+</body></html>

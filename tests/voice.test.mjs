@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spokenCue } from '../src/voice.js';
 import { cleanText, synthesize } from '../scripts/tts.mjs';
+import { GET, POST } from '../api/tts.js';
 
 test('spoken cues drop changing distance so the same instruction is not repeated', () => {
   assert.equal(spokenCue('Follow signs for Exit 1, Tang Plaza. 80 m to go.'), 'Follow signs for Exit 1, Tang Plaza.');
@@ -12,6 +13,20 @@ test('spoken cues drop changing distance so the same instruction is not repeated
 test('tts text is trimmed and capped', () => {
   assert.equal(cleanText('  Follow   Exit 1.  '), 'Follow Exit 1.');
   assert.equal(cleanText('x'.repeat(400)).length, 280);
+});
+
+test('the deployed endpoint reports whether the key is set', async t => {
+  const saved = process.env.GEMINI_API_KEY;
+  t.after(() => { if (saved === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = saved; });
+  const post = text => POST(new Request('http://localhost/api/tts', { method: 'POST', body: JSON.stringify({ text }) }));
+
+  delete process.env.GEMINI_API_KEY;
+  assert.deepEqual(await GET().json(), { ready: false });
+  assert.equal((await post('Follow Exit 1.')).status, 503);
+
+  process.env.GEMINI_API_KEY = 'test';
+  assert.deepEqual(await GET().json(), { ready: true });
+  assert.equal((await post('  ')).status, 400);
 });
 
 test('tts refuses to run without a key', async () => {

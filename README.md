@@ -15,7 +15,7 @@ npm run data     # refetch exits and places, takes a couple of minutes
 npm run data -- --underground   # refetch only the Orchard and Dhoby Ghaut floor data
 ```
 
-Spoken walking cues use Gemini TTS, in standard English with a Singapore accent. Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then restart the dev server. The key stays on the server. Tap the speaker in the app to hear the directions.
+Spoken walking cues use Gemini TTS, in standard English with a Singapore accent. Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then restart the dev server. On Vercel, set `GEMINI_API_KEY` in the project's environment variables and redeploy; `api/tts.js` serves the voice there. The key stays on the server. Tap the speaker in the app to hear the directions.
 
 ## Where answers come from
 

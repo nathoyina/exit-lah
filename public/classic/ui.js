@@ -25,14 +25,13 @@ function beep(hz,d=.13,gain=.06,delay=0){
  osc.frequency.value=hz;osc.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
  osc.start(t);osc.stop(t+d)
 }
-let muted=false; // set once someone turns sound off themselves, so Auto-walk leaves it off
 function setSound(on){
  if(on&&!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return toast('Audio unavailable');audio=new A()}
  audio?.resume();sound=on;$('#sound').innerHTML=icon(on?'sound':'mute');$('#sound').title=on?'Turn sound off':'Turn sound on';$('#sound').setAttribute('aria-label',$('#sound').title);
  toast(on?'Sound on':'Sound off');
  if(on){window.voice?.unlock();window.voice?.reset();window.voice?.cue($('#guide').textContent)}else window.voice?.stop()
 }
-$('#sound').onclick=()=>{setSound(!sound);muted=!sound;beep(620);beep(925,.13,.06,.11)};
+$('#sound').onclick=()=>{setSound(!sound);beep(620);beep(925,.13,.06,.11)};
 if(!document.fullscreenEnabled)$('#fullscreen').style.display='none';
 $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Fullscreen unavailable')}};
 function drawMap(canvas){
@@ -121,7 +120,10 @@ function start(s,p,base=null){
 }
 $('#reset').onclick=()=>{start(station,dest,originHall);toast('Back at the start')};
 $('#center').onclick=()=>{if(arrived)return steps(true);if(needsRestart())return $('#reset').click();plan();cam.a=bearing();cam.p=0;dirty=true};
-$('#play').onclick=()=>{window.voice?.unlock();if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();walk=true;paused=false;action();if(!sound&&!muted)setSound(true);beep(480)};
+$('#play').onclick=()=>{window.voice?.unlock();if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();
+ // Starting a walk turns sound on. Resuming one keeps whatever was chosen.
+ if(!sound&&!paused)setSound(true);
+ walk=true;paused=false;action();beep(480)};
 function refresh(){
  if(station.ext)return station.ext.refresh();
  if(china())return cnRefresh();

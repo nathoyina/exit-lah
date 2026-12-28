@@ -38,7 +38,11 @@ async function speak(lines) {
   const part = parts.find(p => p.inlineData?.data);
   if (!part) throw new Error('No audio returned');
   let pcm = Buffer.from(part.inlineData.data, 'base64');
-  if (pcm.subarray(0, 4).toString() === 'RIFF') pcm = pcm.subarray(pcm.indexOf('data') + 8);
+  if (pcm.subarray(0, 4).toString() === 'RIFF') {
+    // Gemini adds a C2PA label after the audio. Read past the end and it plays as static.
+    const data = pcm.indexOf('data');
+    pcm = pcm.subarray(data + 8, data + 8 + pcm.readUInt32LE(data + 4));
+  }
   const name = `${RAW}/${Date.now()}`;
   writeFileSync(`${name}.pcm`, pcm);
   writeFileSync(`${name}.json`, JSON.stringify(lines));

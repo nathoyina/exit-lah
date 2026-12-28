@@ -122,12 +122,15 @@ async function say(text) {
     if (error.name === 'AbortError') return;
     if (!warned) { warned = true; toast('Voice unavailable'); }
   } finally {
-    if (pending === controller) pending = null;
-    speaking = false;
-    if (queued && soundOn()) {
-      const next = queued;
-      queued = '';
-      say(next);
+    // After stop(), a newer line may already be playing. Leave that one alone.
+    if (pending === controller) {
+      pending = null;
+      speaking = false;
+      if (queued && soundOn()) {
+        const next = queued;
+        queued = '';
+        say(next);
+      }
     }
   }
 }

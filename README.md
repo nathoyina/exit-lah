@@ -15,7 +15,7 @@ npm run data     # refetch exits and places, takes a couple of minutes
 npm run data -- --underground   # refetch only the Orchard and Dhoby Ghaut floor data
 ```
 
-Spoken walking cues are recordings in `public/voice`, made with Gemini TTS in standard English with a Singapore accent, so walks use no quota. After changing any walk wording, run `node --env-file=.env scripts/record-voice.mjs` (macOS) to record the new lines. `npm test` fails if one is missing. Place search answers are still generated live: copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then restart the dev server. On Vercel, set `GEMINI_API_KEY` in the project's environment variables and redeploy; `api/tts.js` serves the voice there. The key stays on the server. Tap the speaker in the app to hear the directions.
+Spoken walking cues are recordings in `public/voice`, made with Gemini TTS in standard English with a Singapore accent, so walks use no quota. After changing any walk wording, run `node --env-file=.env scripts/record-voice.mjs` (macOS) to record the new lines. `npm test` fails if one is missing. Place search answers are still generated live: copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then restart the dev server. On Vercel, set `GEMINI_API_KEY` in the project's environment variables and redeploy; `api/tts.js` serves the voice there. The key stays on the server. Sound is on by default and starts at the first click or key press, because browsers block it before that. Tap the speaker to mute it.
 
 ## Where answers come from
 

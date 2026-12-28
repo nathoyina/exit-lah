@@ -14,19 +14,31 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+icons[k]+'</svg>';
 document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=icon(el.dataset.i));
 const codes=s=>s.codes.map(c=>'<span class="code" style="background:'+codeColor(c)+';color:'+(c.startsWith('CC')?'#171919':'white')+'">'+c+'</span>').join('');
 const sign=c=>'Exit <b>'+c+'</b>',badge=c=>'<span class="exit">'+sign(c)+'</span>';
-let modal=$('#modal'),section=$('section'),sound=false,audio,toastTimer,dirty=true,hires=true,stepsTaken=0,stickX=0,stickZ=0,drag=null,steer=null,keys={},paused=false,wasPaid=true;
+let modal=$('#modal'),section=$('section'),sound=true,awake=false,audio,toastTimer,dirty=true,hires=true,stepsTaken=0,stickX=0,stickZ=0,drag=null,steer=null,keys={},paused=false,wasPaid=true;
 function toast(s){
  $('#toast').textContent=s;$('#toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').style.opacity=0,1950)
 }
-window.toast=toast;window.soundEnabled=()=>sound;
+window.toast=toast;window.soundEnabled=()=>sound&&awake;
 function beep(hz,d=.13,gain=.06,delay=0){
  if(!sound||!audio)return;
  const osc=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;
  osc.frequency.value=hz;osc.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
  osc.start(t);osc.stop(t+d)
 }
+// Sound is on from the start, but browsers block it until the first click, tap or key.
+const gestures=['pointerdown','pointerup','click','keydown'];
+function wake(){
+ const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+ audio||=new A();window.voice?.unlock();
+ audio.resume().then(()=>{
+  if(awake)return;
+  awake=true;gestures.forEach(e=>removeEventListener(e,wake,true));
+  window.voice?.reset();window.voice?.cue($('#guide').textContent)
+ }).catch(()=>{})
+}
+gestures.forEach(e=>addEventListener(e,wake,true));
 function setSound(on){
- if(on&&!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return toast('Audio unavailable');audio=new A()}
+ if(on&&!audio)return toast('Audio unavailable');
  audio?.resume();sound=on;$('#sound').innerHTML=icon(on?'sound':'mute');$('#sound').title=on?'Turn sound off':'Turn sound on';$('#sound').setAttribute('aria-label',$('#sound').title);
  toast(on?'Sound on':'Sound off');
  if(on){window.voice?.unlock();window.voice?.reset();window.voice?.cue($('#guide').textContent)}else window.voice?.stop()

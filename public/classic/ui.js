@@ -25,12 +25,14 @@ function beep(hz,d=.13,gain=.06,delay=0){
  osc.frequency.value=hz;osc.connect(v);v.connect(audio.destination);v.gain.setValueAtTime(gain,t);v.gain.exponentialRampToValueAtTime(.0001,t+d);
  osc.start(t);osc.stop(t+d)
 }
-$('#sound').onclick=()=>{
- if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return toast('Audio unavailable');audio=new A()}
- audio.resume();sound=!sound;$('#sound').innerHTML=icon(sound?'sound':'mute');$('#sound').title=sound?'Turn sound off':'Turn sound on';$('#sound').setAttribute('aria-label',$('#sound').title);
- beep(620);beep(925,.13,.06,.11);toast(sound?'Sound on':'Sound off');
- if(sound){window.voice?.unlock();window.voice?.reset();window.voice?.cue($('#guide').textContent)}else window.voice?.stop()
-};
+let muted=false; // set once someone turns sound off themselves, so Auto-walk leaves it off
+function setSound(on){
+ if(on&&!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return toast('Audio unavailable');audio=new A()}
+ audio?.resume();sound=on;$('#sound').innerHTML=icon(on?'sound':'mute');$('#sound').title=on?'Turn sound off':'Turn sound on';$('#sound').setAttribute('aria-label',$('#sound').title);
+ toast(on?'Sound on':'Sound off');
+ if(on){window.voice?.unlock();window.voice?.reset();window.voice?.cue($('#guide').textContent)}else window.voice?.stop()
+}
+$('#sound').onclick=()=>{setSound(!sound);muted=!sound;beep(620);beep(925,.13,.06,.11)};
 if(!document.fullscreenEnabled)$('#fullscreen').style.display='none';
 $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Fullscreen unavailable')}};
 function drawMap(canvas){
@@ -87,7 +89,7 @@ function sources(){
 }
 function help(){
  if(station.ext)return station.ext.help();
- openBox('How to use Exit Lah!', '<p>Choose the line you arrived on at Chinatown. For Downtown Line trains, you can also choose your platform using the previous stop. Your line stays selected when you change destination. Tap the destination name to find an exit. Tap <b>Steps</b> for directions you can read in the station.</p><p>In the simulation, use <b>Auto-walk</b> or move with the joystick, WASD or arrow keys. Drag the view to look around. The crosshair faces the selected path. Tap the map to explore exits. Turn sound on to hear the walking cues.</p><p><b>Practice only</b></p><p>Chinatown’s B1 halls are generated from a schematic based on published diagrams and photos. The E–G passage shows how the exits connect. Its shape and length are illustrative. Distances, turns, signs and fixtures are approximate. The map does not track you. Check actual station signs and staff notices for changes.</p><p>'+station.note+'</p>'+(china()?cnReferences():'')+sources())
+ openBox('How to use Exit Lah!', '<p>Choose the line you arrived on at Chinatown. For Downtown Line trains, you can also choose your platform using the previous stop. Your line stays selected when you change destination. Tap the destination name to find an exit. Tap <b>Steps</b> for directions you can read in the station.</p><p>In the simulation, use <b>Auto-walk</b> or move with the joystick, WASD or arrow keys. Drag the view to look around. The crosshair faces the selected path. Tap the map to explore exits. Auto-walk also reads the directions aloud. Tap the speaker to turn sound on or off.</p><p><b>Practice only</b></p><p>Chinatown’s B1 halls are generated from a schematic based on published diagrams and photos. The E–G passage shows how the exits connect. Its shape and length are illustrative. Distances, turns, signs and fixtures are approximate. The map does not track you. Check actual station signs and staff notices for changes.</p><p>'+station.note+'</p>'+(china()?cnReferences():'')+sources())
 }
 $('#help').onclick=help;$('#note').onclick=help;
 function steps(done=false){
@@ -119,7 +121,7 @@ function start(s,p,base=null){
 }
 $('#reset').onclick=()=>{start(station,dest,originHall);toast('Back at the start')};
 $('#center').onclick=()=>{if(arrived)return steps(true);if(needsRestart())return $('#reset').click();plan();cam.a=bearing();cam.p=0;dirty=true};
-$('#play').onclick=()=>{window.voice?.unlock();if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();walk=true;paused=false;action();beep(480)};
+$('#play').onclick=()=>{window.voice?.unlock();if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();walk=true;paused=false;action();if(!sound&&!muted)setSound(true);beep(480)};
 function refresh(){
  if(station.ext)return station.ext.refresh();
  if(china())return cnRefresh();

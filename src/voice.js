@@ -24,8 +24,11 @@ function toast(message) {
 function unlock() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
+  // Without this, an iPhone on silent mutes the directions.
+  if (navigator.audioSession) navigator.audioSession.type = 'playback';
   ctx ||= new AC();
-  if (ctx.state === 'suspended') ctx.resume();
+  // Safari reports 'interrupted' after a call or screen lock.
+  if (ctx.state !== 'running') ctx.resume();
 }
 
 async function configured() {

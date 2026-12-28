@@ -204,7 +204,7 @@ export function createWalk(spec) {
       $('#next').onclick = () => { if (done) choose(station); else { modal.close(); $('#play').click(); } };
     },
     help() {
-      openBox('How to use Exit Lah!', '<p>Tap the destination to search any place in Singapore. Exit Lah! shows the exit to use. Bayfront, Bugis, Chinatown, Dhoby Ghaut and Orchard also have a 3D walk.</p><p>Use <b>Auto-walk</b>, or move with the joystick, WASD or arrow keys. Drag to look around. Turn sound on to hear the walking cues.</p><p><b>How real is ' + station.name + '?</b></p><p>' + accuracy + '</p><p>The map does not track you. Follow the signs in the station.</p>' + `<p>${station.note}</p>` + references());
+      openBox('How to use Exit Lah!', '<p>Tap the destination to search any place in Singapore. Exit Lah! shows the exit to use. Bayfront, Bugis, Chinatown, Dhoby Ghaut and Orchard also have a 3D walk.</p><p>Use <b>Auto-walk</b>, or move with the joystick, WASD or arrow keys. Drag to look around. Auto-walk also reads the directions aloud. Tap the speaker to turn sound on or off.</p><p><b>How real is ' + station.name + '?</b></p><p>' + accuracy + '</p><p>The map does not track you. Follow the signs in the station.</p>' + `<p>${station.note}</p>` + references());
     },
   };
 }

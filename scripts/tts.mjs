@@ -1,7 +1,7 @@
 // Gemini TTS stays on the server so the API key never ships to the browser.
 const MODELS = ['gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
-const VOICE = 'Charon';
-const STYLE = 'Read the transcript exactly, in standard English, with a natural Singapore accent and tone. Clear walking directions. Do not add slang or extra words.';
+export const VOICE = 'Charon';
+export const STYLE = 'Read the transcript exactly, in standard English, with a natural Singapore accent and tone. Clear walking directions. Do not add slang or extra words.';
 const MAX_CHARS = 280;
 const CACHE_LIMIT = 80;
 
@@ -12,7 +12,7 @@ export function cleanText(value) {
   return String(value || '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS);
 }
 
-function pcmToWav(pcm, sampleRate = 24000) {
+export function pcmToWav(pcm, sampleRate = 24000) {
   const header = Buffer.alloc(44);
   header.write('RIFF', 0);
   header.writeUInt32LE(36 + pcm.length, 4);

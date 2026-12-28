@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { spokenCue } from '../src/voice.js';
 import { cleanText, synthesize } from '../scripts/tts.mjs';
 import { GET, POST } from '../api/tts.js';
+import { existsSync } from 'node:fs';
+import files from '../src/voice-files.json' with { type: 'json' };
+import { walkLines } from '../scripts/voice-lines.mjs';
 
 test('spoken cues drop changing distance so the same instruction is not repeated', () => {
   assert.equal(spokenCue('Follow signs for Exit 1, Tang Plaza. 80 m to go.'), 'Follow signs for Exit 1, Tang Plaza.');
@@ -31,4 +34,10 @@ test('the deployed endpoint reports whether the key is set', async t => {
 
 test('tts refuses to run without a key', async () => {
   await assert.rejects(() => synthesize('', 'Follow Exit 1.'), /GEMINI_API_KEY/);
+});
+
+test('every line the 3D walks can speak has a recording', async () => {
+  const lines = await walkLines();
+  assert.deepEqual(lines.filter(text => !files[text]), [], 'run scripts/record-voice.mjs');
+  for (const file of Object.values(files)) assert.ok(existsSync(new URL(`../public/voice/${file}`, import.meta.url)), file);
 });

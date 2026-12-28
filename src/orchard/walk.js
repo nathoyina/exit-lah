@@ -18,7 +18,7 @@ export const orchardWalk = () => createWalk({
   landmarks: {
     shaw: {
       name: 'Shaw House',
-      guide: (at, code) => (plan.zoneAt(at) === 'underpass' && at[1] > 88
+      guide: (at, code) => (plan.zoneAt(at) === 'shaw' || (plan.zoneAt(at) === 'underpass' && at[1] > 88)
         ? 'Stay underground in the Scotts underpass to Shaw House.'
         : `Follow Exit ${code}, but do not go up to the street.`),
       arrived: place => /Lido/.test(place) && 'Take the lift or escalators to Lido on Levels 5 and 6.',

@@ -2,6 +2,7 @@
 // directions. Each station passes in its plan, wording and map view.
 /* global $, cam, station, dest, start, route:writable, walk:writable, paused:writable, arrived:writable, dirty:writable,
    wasPaid:writable, action, badge, openBox, modal, beep, steps, choose, setLines, label, dot, needsRestart, voice, codes */
+import { spokenCue } from '../voice.js';
 import { along, dist, pathLength } from './plan.js';
 
 const WALK = 1.25, AUTO = 3.1;           // metres per second: real pace, and guided pace
@@ -36,6 +37,15 @@ export function createWalk(spec) {
   function setRoute(next) { route = next; planned = here(); onRoute(next); }
   function reroute() {
     setRoute((plan.isPaid(here()) ? null : fieldFor(goalKey())(here())) || plan.findPath(here(), goal()));
+  }
+
+  function advance(metres) {
+    let left = metres;
+    while (route.length > 1 && left > 0) {
+      const d = dist(route[0], route[1]);
+      if (d <= left) { left -= d; route = route.slice(1); } else { route = [along(route, left), ...route.slice(1)]; left = 0; }
+    }
+    [cam.x, cam.z] = route[0];
   }
 
   function streetLeg() {
@@ -147,14 +157,17 @@ export function createWalk(spec) {
       cam.a += turn * Math.min(1, dt * 3.2);
       cam.p *= Math.max(0, 1 - dt * 5);
       const go = Math.min(pathLength(route), dt * AUTO * Math.max(0.12, 1 - Math.abs(turn) * 1.1));
-      let left = go;
-      while (route.length > 1 && left > 0) {
-        const d = dist(route[0], route[1]);
-        if (d <= left) { left -= d; route = route.slice(1); } else { route = [along(route, left), ...route.slice(1)]; left = 0; }
-      }
-      [cam.x, cam.z] = route[0];
+      advance(go);
       onRoute(route);
       return go;
+    },
+    // Skip ahead to where the spoken direction changes, or to the end of the walk.
+    next() {
+      this.plan();
+      const now = spokenCue(guidance());
+      while (pathLength(route) >= 1.2 && spokenCue(guidance()) === now) advance(0.5);
+      cam.a = this.bearing(); cam.p = 0;
+      onRoute(route);
     },
     refresh() {
       const left = pathLength(route), paid = plan.isPaid(here());
@@ -204,7 +217,7 @@ export function createWalk(spec) {
       $('#next').onclick = () => { if (done) choose(station); else { modal.close(); $('#play').click(); } };
     },
     help() {
-      openBox('How to use Exit Lah!', '<p>Tap the destination to search any place in Singapore. Exit Lah! shows the exit to use. Bayfront, Bugis, Chinatown, Dhoby Ghaut and Orchard also have a 3D walk.</p><p>Use <b>Auto-walk</b>, or move with the joystick, WASD or arrow keys. Drag to look around. Auto-walk also reads the directions aloud. Tap the speaker to turn sound on or off.</p><p><b>How real is ' + station.name + '?</b></p><p>' + accuracy + '</p><p>The map does not track you. Follow the signs in the station.</p>' + `<p>${station.note}</p>` + references());
+      openBox('How to use Exit Lah!', '<p>Tap the destination to search any place in Singapore. Exit Lah! shows the exit to use. Bayfront, Bugis, Chinatown, Dhoby Ghaut and Orchard also have a 3D walk.</p><p>Use <b>Auto-walk</b>, or move with the joystick, WASD or arrow keys. Drag to look around. Auto-walk also reads the directions aloud. Tap <b>Next</b> to skip to the next direction at your own pace. Tap the speaker to turn sound on or off.</p><p><b>How real is ' + station.name + '?</b></p><p>' + accuracy + '</p><p>The map does not track you. Follow the signs in the station.</p>' + `<p>${station.note}</p>` + references());
     },
   };
 }

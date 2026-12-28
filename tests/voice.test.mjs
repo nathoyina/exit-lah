@@ -5,7 +5,7 @@ import { cleanText, synthesize } from '../scripts/tts.mjs';
 import { GET, POST } from '../api/tts.js';
 import { existsSync } from 'node:fs';
 import files from '../src/voice-files.json' with { type: 'json' };
-import { walkLines } from '../scripts/voice-lines.mjs';
+import { eachWalk, walkLines } from '../scripts/voice-lines.mjs';
 
 test('spoken cues drop changing distance so the same instruction is not repeated', () => {
   assert.equal(spokenCue('Follow signs for Exit 1, Tang Plaza. 80 m to go.'), 'Follow signs for Exit 1, Tang Plaza.');
@@ -40,4 +40,23 @@ test('every line the 3D walks can speak has a recording', async () => {
   const lines = await walkLines();
   assert.deepEqual(lines.filter(text => !files[text]), [], 'run scripts/record-voice.mjs');
   for (const file of Object.values(files)) assert.ok(existsSync(new URL(`../public/voice/${file}`, import.meta.url)), file);
+});
+
+test('Next gives the same directions as walking, in the same order', async () => {
+  await eachWalk(({ ext, name }) => {
+    const said = move => {
+      const cues = [];
+      window.voice = { cue: text => { const line = spokenCue(text); if (line !== cues.at(-1)) cues.push(line); } };
+      arrived = false; ext.start(); ext.refresh();
+      for (let i = 0; i < 20000 && !arrived; i++) { move(); ext.refresh(); }
+      ext.refresh();
+      return cues;
+    };
+    const walked = said(() => ext.step(0.15));
+    let clicks = 0;
+    const skipped = said(() => { clicks++; ext.next(); });
+    assert.deepEqual(skipped, walked, name);
+    assert.equal(new Set(walked).size, walked.length, `${name} repeats a direction`);
+    assert.equal(clicks, walked.length - 1, `${name}: every click moves on one direction`);
+  });
 });

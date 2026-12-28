@@ -65,7 +65,8 @@ function drawMap(canvas){
  g.beginPath();g.moveTo(0,-26);g.lineTo(17,16);g.lineTo(0,9);g.lineTo(-17,16);g.closePath();g.strokeStyle='white';g.lineWidth=10;g.stroke();g.fillStyle='#145df5';g.fill();g.restore()
 }
 function action(){
- $('#play').innerHTML=needsRestart()?icon('reset')+'Restart walk':arrived?icon('reset')+'Walk again':walk?icon('pause')+'Pause':icon('play')+(paused?'Resume':'Auto-walk')
+ $('#play').innerHTML=needsRestart()?icon('reset')+'Restart walk':arrived?icon('reset')+'Walk again':walk?icon('pause')+'Pause':icon('play')+(paused?'Resume':'Auto-walk');
+ $('#skip').hidden=arrived||!station.ext
 }
 function pause(){
  if(walk){walk=false;paused=true;action();dirty=true}
@@ -136,6 +137,8 @@ $('#play').onclick=()=>{window.voice?.unlock();if(arrived||needsRestart())start(
  // Starting a walk turns sound on. Resuming one keeps whatever was chosen.
  if(!sound&&!paused)setSound(true);
  walk=true;paused=false;action();beep(480)};
+// Jump to where the next direction starts, and say it now instead of after the current one.
+$('#skip').onclick=()=>{window.voice?.stop();station.ext.next();refresh();dirty=true};
 function refresh(){
  if(station.ext)return station.ext.refresh();
  if(china())return cnRefresh();

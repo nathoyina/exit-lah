@@ -28,10 +28,9 @@ function stubPage() {
   return store;
 }
 
-export async function walkLines() {
-  const store = stubPage(), lines = new Set();
-  window.voice = { cue: text => { const line = spokenCue(text); if (line) lines.add(line); } };
-
+// Calls visit for every different walk, with the page's globals set up for it.
+export async function eachWalk(visit) {
+  const store = stubPage();
   const classic = `${await read('public/classic/data.js')}\n;globalThis.stations = stations;`;
   vm.runInThisContext(`(() => {${classic}})()`);
   const signs = await read('public/classic/chinatown.js');
@@ -58,17 +57,25 @@ export async function walkLines() {
         if (done.has(goal)) continue;
         done.add(goal);
         Object.assign(globalThis, { station: stop, dest: place, arrived: false, walk: true, paused: false, wasPaid: true });
-        ext.start();
-        for (let i = 0; i < 20000 && !arrived; i++) { ext.step(0.15); ext.refresh(); }
-        if (!arrived) throw new Error(`${name}: ${line}${train} to ${place[0]} never arrives`);
-        ext.refresh();
-        // With the joystick, people can also end up inside another line's gates.
-        for (const [x, z] of Object.values(plan.starts)) {
-          Object.assign(cam, { x, z }); arrived = false; ext.plan(); ext.refresh();
-        }
+        visit({ ext, plan, name: `${name}: ${line}${train} to ${place[0]}` });
       }
     }
   }
+}
+
+export async function walkLines() {
+  const lines = new Set();
+  await eachWalk(({ ext, plan, name }) => {
+    window.voice = { cue: text => { const line = spokenCue(text); if (line) lines.add(line); } };
+    ext.start();
+    for (let i = 0; i < 20000 && !arrived; i++) { ext.step(0.15); ext.refresh(); }
+    if (!arrived) throw new Error(`${name} never arrives`);
+    ext.refresh();
+    // With the joystick, people can also end up inside another line's gates.
+    for (const [x, z] of Object.values(plan.starts)) {
+      Object.assign(cam, { x, z }); arrived = false; ext.plan(); ext.refresh();
+    }
+  });
   return [...lines].sort();
 }
 

@@ -18,6 +18,7 @@ let modal=$('#modal'),section=$('section'),sound=false,audio,toastTimer,dirty=tr
 function toast(s){
  $('#toast').textContent=s;$('#toast').style.opacity=1;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').style.opacity=0,1950)
 }
+window.toast=toast;window.soundEnabled=()=>sound;
 function beep(hz,d=.13,gain=.06,delay=0){
  if(!sound||!audio)return;
  const osc=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+delay;
@@ -27,7 +28,8 @@ function beep(hz,d=.13,gain=.06,delay=0){
 $('#sound').onclick=()=>{
  if(!audio){const A=window.AudioContext||window.webkitAudioContext;if(!A)return toast('Audio unavailable');audio=new A()}
  audio.resume();sound=!sound;$('#sound').innerHTML=icon(sound?'sound':'mute');$('#sound').title=sound?'Turn sound off':'Turn sound on';$('#sound').setAttribute('aria-label',$('#sound').title);
- beep(620);beep(925,.13,.06,.11);toast(sound?'Sound on':'Sound off')
+ beep(620);beep(925,.13,.06,.11);toast(sound?'Sound on':'Sound off');
+ if(sound){window.voice?.unlock();window.voice?.reset();window.voice?.cue($('#guide').textContent)}else window.voice?.stop()
 };
 if(!document.fullscreenEnabled)$('#fullscreen').style.display='none';
 $('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('Fullscreen unavailable')}};
@@ -63,16 +65,17 @@ modal.onclick=e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.
 function norm(s){return s.toLowerCase().replace(/[’' .&-]/g,'')}
 const directory=()=>window.finder.stations(),choose=s=>window.finder.search(s);
 $('#station').onclick=directory;$('#choose').onclick=()=>choose(station);
-// The two arrival buttons are shared by every interchange that has a 3D walk.
+// The arrival buttons are shared by every interchange that has a 3D walk.
 function setLines(lines,current){
- ['#ne4','#dt19'].forEach((id,i)=>{
-  let el=$(id),[code,name,color]=lines[i];
-  el.innerHTML='<b>'+code+'</b>'+name;el.style.setProperty('--line',color);
+ ['#ne4','#dt19','#line3'].forEach((id,i)=>{
+  let el=$(id);el.hidden=!lines[i];if(!lines[i])return;
+  let [code,name,color]=lines[i];
+  el.innerHTML='<b>'+code+'</b>'+name;el.style.setProperty('--line',color);el.style.setProperty('--on',code.startsWith('CC')?'#171919':'#fff');
   el.setAttribute('aria-label',name+' Line '+code);el.setAttribute('aria-pressed',String(code===current));
   el.onclick=()=>station.ext?station.ext.line(code):selectLine(code)
  })
 }
-$('#platform').onclick=platformOptions;
+$('#platform').onclick=()=>station.ext?station.ext.chooseTrain():platformOptions();
 $('#map').onclick=()=>{
  if(station.ext)return station.ext.overview();
  if(china())return cnOverview();
@@ -84,13 +87,13 @@ function sources(){
 }
 function help(){
  if(station.ext)return station.ext.help();
- openBox('How to use Exit Lah!', '<p>Choose the line you arrived on at Chinatown. For Downtown Line trains, you can also choose your platform using the previous stop. Your line stays selected when you change destination. Tap the destination name to find an exit. Tap <b>Steps</b> for directions you can read in the station.</p><p>In the simulation, use <b>Auto-walk</b> or move with the joystick, WASD or arrow keys. Drag the view to look around. The crosshair faces the selected path. Tap the map to explore exits.</p><p><b>Practice only</b></p><p>Chinatown’s B1 halls are generated from a schematic based on published diagrams and photos. The E–G passage shows how the exits connect. Its shape and length are illustrative. Bayfront and Bugis use a generic hall. Distances, turns, signs and fixtures are approximate. The map does not track you. Check actual station signs and staff notices for changes.</p><p>'+station.note+'</p>'+(china()?cnReferences():'')+sources())
+ openBox('How to use Exit Lah!', '<p>Choose the line you arrived on at Chinatown. For Downtown Line trains, you can also choose your platform using the previous stop. Your line stays selected when you change destination. Tap the destination name to find an exit. Tap <b>Steps</b> for directions you can read in the station.</p><p>In the simulation, use <b>Auto-walk</b> or move with the joystick, WASD or arrow keys. Drag the view to look around. The crosshair faces the selected path. Tap the map to explore exits. Turn sound on to hear the walking cues.</p><p><b>Practice only</b></p><p>Chinatown’s B1 halls are generated from a schematic based on published diagrams and photos. The E–G passage shows how the exits connect. Its shape and length are illustrative. Distances, turns, signs and fixtures are approximate. The map does not track you. Check actual station signs and staff notices for changes.</p><p>'+station.note+'</p>'+(china()?cnReferences():'')+sources())
 }
 $('#help').onclick=help;$('#note').onclick=help;
 function steps(done=false){
  if(station.ext)return station.ext.steps(done);
  if(china())return cnDetails(done);
- let c=dest[1],which=station===stations[1]?('ABC'.includes(c)?'East West Line':'Downtown Line'):station===stations[2]?('AG'.includes(c)?(c==='A'?'North East Line':'Downtown Line'):''):'B1';
+ let c=dest[1],which=station===stations[2]?('AG'.includes(c)?(c==='A'?'North East Line':'Downtown Line'):''):'';
  openBox(done?'You reached Exit '+c:'Directions from '+station.name,'<div class="row">'+badge(c)+' <strong>'+dest[0]+'</strong></div>'+
  (done?'<p>You finished the practice walk.</p><p>'+dest[2]+'</p>':'<ol><li>From the platform, follow the signs for Exit '+c+' towards the '+(which?which+' ':'')+'concourse.</li><li>Tap out at the fare gates for Exit '+c+'. Look for <b>'+station.exits[c]+'</b>.</li><li>'+dest[2]+'</li></ol>')+
  '<button class="primary" id="next">'+(done?'Choose another destination':paused?'Resume walk':'Start auto-walk')+'</button>'+
@@ -112,11 +115,11 @@ function start(s,p,base=null){
  }
  else if(rebuild){build();prepareNav()}else entrySigns()
  if(!china()&&!s.ext)plan();$('#stname').textContent=s.name;$('#codes').innerHTML=codes(s);
- $('#place').textContent=p[0];$('#sign').innerHTML=sign(s.ext?s.ext.exit():p[1]);action();dirty=true;refresh()
+ $('#place').textContent=p[0];$('#sign').innerHTML=sign(s.ext?s.ext.exit():p[1]);action();dirty=true;window.voice?.reset();refresh()
 }
 $('#reset').onclick=()=>{start(station,dest,originHall);toast('Back at the start')};
 $('#center').onclick=()=>{if(arrived)return steps(true);if(needsRestart())return $('#reset').click();plan();cam.a=bearing();cam.p=0;dirty=true};
-$('#play').onclick=()=>{if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();walk=true;paused=false;action();beep(480)};
+$('#play').onclick=()=>{window.voice?.unlock();if(arrived||needsRestart())start(station,dest,originHall);if(walk){pause();return}plan();walk=true;paused=false;action();beep(480)};
 function refresh(){
  if(station.ext)return station.ext.refresh();
  if(china())return cnRefresh();
@@ -126,7 +129,7 @@ function refresh(){
   arrived=true;walk=paused=false;action();beep(630);beep(795,.2,.06,.12);beep(945,.25,.06,.24);steps(true)
  }
  let msg=arrived?'You reached Exit '+dest[1]+'.':paid?'Follow the blue path through the fare gates.':d<5?'Continue to Exit '+dest[1]+' for '+station.exits[dest[1]]+'.':'Follow the signs for Exit '+dest[1]+' beyond the gates.';
- if($('#guide').textContent!==msg)$('#guide').textContent=msg;
+ if($('#guide').textContent!==msg)$('#guide').textContent=msg;window.voice?.cue(msg)
  $('#progress').style.width=(arrived?100:clamp(100-100*d/distance([0,0],exitPos[dest[1]]),2,99))+'%';
  drawMap($('#mini'))
 }

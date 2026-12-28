@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as plan from '../src/orchard/map.js';
+import * as engine from '../src/station/plan.js';
+import { plan as orchard, SHAW } from '../src/orchard/map.js';
+
+const plan = { ...engine, ...orchard, SHAW };
 
 const length = (from, to) => {
   const path = plan.findPath(from, to);

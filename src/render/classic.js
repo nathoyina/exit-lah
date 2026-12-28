@@ -1,4 +1,4 @@
-// Shows the original hand-built stations (Chinatown, Bugis, Bayfront) through the
+// Shows the original hand-built stations (Chinatown, Bugis, Bayfront, Dhoby Ghaut) through the
 // new renderer: same quads, now with reflections and 3D people instead of cut-outs.
 /* global faces, props, art, cp, pi, china, symbols, leg, entryIndex */
 import * as THREE from 'three';

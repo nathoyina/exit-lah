@@ -6,7 +6,7 @@ let seed = 7;
 export const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
 export const reseed = n => { seed = n; };
 
-function granite(base, flecks, joint, tiles = 2) {
+export function granite(base, flecks, joint, tiles = 2) {
   return canvasTexture(1024, 1024, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
     const step = w / tiles;
@@ -228,3 +228,7 @@ export const boothInside = () => canvasTexture(768, 256, (g, w, h) => {
   }
   g.fillStyle = '#43484c'; g.fillRect(0, 226, w, 30);
 }, { repeat: false });
+
+// Wall panel looks shared by several halls.
+export const WHITE = { base: '#e4e3de', seam: '#8f8f8a', cols: 4, rows: 2, shine: 0.12 };
+export const CREAM = { base: '#cfc3ae', seam: '#8c806c', cols: 2, rows: 3, shine: 0.13, speck: 9000 };

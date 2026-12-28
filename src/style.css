@@ -83,7 +83,6 @@ main{width:300px;bottom:12px;right:auto;padding:12px}.endname{font-size:1rem}#gu
 .cue #guide{margin:0}
 @media(max-width:760px){#symbol{width:35px;height:35px}.cue{margin:9px 0 4px}}
 @media(max-width:760px) and (orientation:portrait) and (max-height:730px){#map{width:96px;height:96px}.tools{right:121px;bottom:calc(var(--panel,205px) + 14px);flex-direction:column}#stick{width:85px;height:85px}}
-@media(max-width:355px){#sound{display:none}}
 
 #arrival{margin:-6px 0 14px;padding-bottom:14px;border-bottom:1px solid #e2e8ee}
 .lineTitle,.lineOptions{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -92,10 +91,10 @@ main{width:300px;bottom:12px;right:auto;padding:12px}.endname{font-size:1rem}#gu
 #platform svg{height:15px;width:15px}
 .lineOptions button{flex:1;min-width:0;border-radius:11px;border:1px solid #d9e0ea;background:#f6f8fb;color:#263449;min-height:43px;font-size:.91rem;letter-spacing:-.22px;gap:6px}
 
-.lineOptions b{font:700 .76rem Arial, sans-serif;letter-spacing:0;border-radius:5px;background:var(--line);padding:4px 5px;color:white}
-.lineOptions [aria-pressed=true]{background:var(--line);border-color:var(--line);color:white}
-.lineOptions [aria-pressed=true] b{background:white;color:var(--line)}
-.lineOptions button:focus-visible{outline-color:var(--line)}
+.lineOptions b{font:700 .76rem Arial, sans-serif;letter-spacing:0;border-radius:5px;background:var(--line);padding:4px 5px;color:var(--on)}
+.lineOptions [aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--on)}
+.lineOptions [aria-pressed=true] b{background:var(--on);color:var(--line)}
+.lineOptions button:focus-visible{outline-color:var(--ink)}
 .arrivalInfo{background:#f1f5fc;padding:10px 12px;border-radius:10px;font-size:.92rem;margin:14px 0 9px}
 @media(max-width:760px),(max-height:660px){
  #arrival{margin:-5px 0 10px;padding-bottom:10px}
@@ -116,7 +115,7 @@ main{width:300px;bottom:12px;right:auto;padding:12px}.endname{font-size:1rem}#gu
 #gl{position:fixed;inset:0;width:100%;height:100%}
 body:not(.flat) #scene{opacity:0}
 .flat #gl{display:none}
-.lineOptions button{--line:#80319e}
+.lineOptions button{--line:#80319e;--on:#fff}
 a.primary{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 14px;text-decoration:none;color:#fff;margin-top:8px}
 a.primary.quiet{background:#eef2f7;color:var(--ink)}
 #area{width:100%;border-radius:14px;display:block;margin:4px 0 10px}

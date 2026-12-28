@@ -1,6 +1,7 @@
 // Schematic B1 halls derived from SBS Transit's Find Your Way diagrams, pp. 45–46.
 // Axes follow the printed plans, not compass directions. Units are illustrative.
-const china=()=>station===stations[2];
+// The mapped walk in src/chinatown has replaced this schematic. Its emblems are still used.
+const china=()=>station===stations[2]&&!station.ext;
 const guidePDF='https://cdn.dementia.org.sg/uploads/2026/11/DSG-Find-Your-Way-Documentation-Nov-2026.pdf';
 const symbols={
  A:['red lantern','#d93036'],C:['blue shopping bag','#0372c7'],D:['green rotary phone','#288245'],
@@ -249,7 +250,7 @@ function cnRefresh(){
   msg=originHall==='NE4'?'Transfer to the Downtown Line first. Practice starts at DT19.':'Take the paid link from Platform D. Practice starts at NE4.';
  if(needsRestart()){progress=0;msg='No mapped route from here. Restart the walk or ask station staff for help.'}
  if(arrived)msg='You reached the Exit '+c+' marker.';
- if($('#guide').textContent!==msg)$('#guide').textContent=msg;
+ if($('#guide').textContent!==msg)$('#guide').textContent=msg;window.voice?.cue(msg)
  $('#progress').style.width=(arrived?100:progress*100)+'%';
  drawMap($('#mini'))
 }
@@ -283,6 +284,6 @@ function cnOverview(){
  section.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>pick(station,station.places.find(p=>p[1]===b.dataset.e)))
 }
 function pick(s,p){
- if(s===stations[2]&&p[1]==='H')return cnH();
+ if(s===stations[2]&&!s.ext&&p[1]==='H')return cnH();
  modal.close();start(s,p)
 }

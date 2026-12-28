@@ -93,7 +93,8 @@ function initArt(){
  });
  art.name=paint(800,260,(g,w,h)=>{
  rect(g,station.color,0,0,w,h);label(g,station.name,400,161,119,'#ffffff','center',710);
- station.codes.forEach((c,i)=>{rect(g,codeColor(c),228+180*i,20,165,69);label(g,c,310+180*i,58,54,c.startsWith("CC")?'#16191a':'#fff')})
+ let n=station.codes.length,cw=n>2?148:165,gap=n>2?14:15,x0=(w-n*cw-(n-1)*gap)/2;
+ station.codes.forEach((c,i)=>{let x=x0+i*(cw+gap);rect(g,codeColor(c),x,20,cw,69);label(g,c,x+cw/2,58,n>2?48:54,c.startsWith("CC")?'#16191a':'#fff')})
  });
  art.reader=paint(160,160,(g,w,h)=>{
  rect(g,'#142134',0,0,w,h);dot(g,'#44ddbc',80,80,66);dot(g,'#177597',80,80,60);rect(g,'#f7ffff',40,51,82,55);rect(g,'#1181a1',40,60,83,10)

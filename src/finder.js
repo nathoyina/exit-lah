@@ -1,7 +1,6 @@
 // "Which exit for this place?" Curated answers first, then every named place in
 // Singapore matched to its nearest exit by straight-line distance.
-/* global $, station, stations, dest, openBox, badge, codes, norm, pick, china, homeLine, symbols, label, dot */
-import { exitFor } from './orchard/walk.js';
+/* global $, station, stations, dest, openBox, badge, codes, norm, pick, label, dot */
 import { metres } from '../scripts/finder-data.mjs';
 
 const LIMIT = 40;
@@ -15,11 +14,14 @@ function load() {
 
 const safe = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const about = m => (m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50) + ' m';
-const curatedExit = (s, p) => (s.ext ? exitFor(p) : p[1]);
+const curatedExit = (s, p) => (s.ext ? s.ext.exitFor(p) : p[1]);
 const has3d = name => stations.find(s => s.name === name);
 
+// Bayfront Exit E is temporarily closed from 24 October 2026. Remove it here when it reopens.
+const CLOSED = { Bayfront: ['E'] };
+
 export function nearestExits(place, list) {
-  return list.exits.map(([code, at]) => ({ code, at, d: metres(at, [place[2], place[3]]) })).sort((a, b) => a.d - b.d);
+  return list.exits.filter(([code]) => !CLOSED[list.name]?.includes(code)).map(([code, at]) => ({ code, at, d: metres(at, [place[2], place[3]]) })).sort((a, b) => a.d - b.d);
 }
 
 function rank(name, q) {
@@ -43,7 +45,7 @@ export function find(q, first) {
 }
 
 function curatedRow([s, p]) {
-  const tag = china() && s === stations[2] && p[1] !== 'H' ? `<small>${homeLine(p[1])} · ${symbols[p[1]][0]}</small>` : '';
+  const tag = s.ext?.tag ? `<small>${s.ext.tag(curatedExit(s, p))}</small>` : '';
   return `<button class="opt ${p === dest ? 'selected' : ''}" data-s="${stations.indexOf(s)}" data-p="${s.places.indexOf(p)}"><span>${p[0]}${tag}</span>${badge(curatedExit(s, p))}</button>`;
 }
 function placeRow(p) {
@@ -127,6 +129,7 @@ function showPlace(p) {
     <p class="small">This is the nearest exit on the map, not a checked route. Roads, walls or an underpass can make another exit better.</p>
     <button class="opt" id="back">Search again</button>${CREDIT}`);
   drawArea($('#area'), stop, p, best);
+  window.voice?.say(`For ${p[0]}, use Exit ${best.code} at ${stop.name}.`);
   $('#back').onclick = () => search(station);
   if ($('#go3d')) $('#go3d').onclick = () => {
     if (station !== walkable) pick(walkable, walkable.places[0]);
@@ -145,7 +148,7 @@ function showStation(name) {
 }
 
 async function listStations() {
-  const walks = [stations[3], ...stations.slice(0, 3)];
+  const walks = [stations[3], ...stations.filter(s => s !== stations[3])];
   openBox('Choose a station', '<p class="small">With a 3D walk</p>' + walks.map(s => `<button class="opt ${station === s ? 'selected' : ''}" data-walk="${stations.indexOf(s)}"><span>${s.name}<small>${s.places.length} checked destinations</small></span><span class="codes">${codes(s)}</span></button>`).join('') + '<div id="rest"><p class="small" role="status">Loading all stations…</p></div>');
   document.querySelectorAll('[data-walk]').forEach(b => { b.onclick = () => search(stations[b.dataset.walk]); });
   const rest = $('#rest');

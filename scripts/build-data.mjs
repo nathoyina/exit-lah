@@ -1,6 +1,9 @@
-// Builds the two data files the app ships:
+// Builds the data files the app ships:
 //   public/data/finder.json  every MRT exit in Singapore + named places near one
 //   src/orchard/osm.json     the underground passages around Orchard station
+//   src/dhoby/osm.json       the floor outlines of Dhoby Ghaut station
+//   src/{bugis,bayfront,chinatown}/osm.json   the outlines of those stations
+// Pass --underground to refresh only the station files.
 //
 // Sources
 //   LTA MRT Station Exit (data.gov.sg, Singapore Open Data Licence): exit codes
@@ -57,16 +60,22 @@ console.log('LTA exits');
 const exits = await ltaExits();
 console.log(`  ${exits.length} exits`);
 
-const places = [];
-for (const filter of PLACE_FILTERS) {
-  const found = await overpass(`nwr(${ISLAND})[name]${filter};out center tags;`);
-  console.log(`  ${found.length} places for ${filter}`);
-  places.push(...found);
+if (!process.argv.includes('--underground')) {
+  const places = [];
+  for (const filter of PLACE_FILTERS) {
+    const found = await overpass(`nwr(${ISLAND})[name]${filter};out center tags;`);
+    console.log(`  ${found.length} places for ${filter}`);
+    places.push(...found);
+  }
+  const finder = buildFinder(exits, places);
+  await mkdir('public/data', { recursive: true });
+  await writeFile('public/data/finder.json', JSON.stringify(finder));
+  console.log(`finder.json: ${finder.stations.length} stations, ${finder.places.length} places`);
 }
-const finder = buildFinder(exits, places);
-await mkdir('public/data', { recursive: true });
-await writeFile('public/data/finder.json', JSON.stringify(finder));
-console.log(`finder.json: ${finder.stations.length} stations, ${finder.places.length} places`);
+
+const exitsOf = name => exits
+  .filter(f => f.properties.STATION_NA === name)
+  .map(f => ({ code: f.properties.EXIT_CODE.replace('Exit ', ''), at: f.geometry.coordinates.slice(0, 2) }));
 
 console.log('Orchard underground');
 const ways = await overpass(
@@ -77,9 +86,39 @@ const orchard = ways
   .filter(w => !seen.has(w.id) && seen.add(w.id))
   .map(w => ({ id: w.id, kind: w.tags.railway || w.tags.highway, line: w.geometry.map(p => [p.lon, p.lat]) }));
 await writeFile('src/orchard/osm.json', JSON.stringify({
-  exits: exits
-    .filter(f => f.properties.STATION_NA === 'ORCHARD MRT STATION')
-    .map(f => ({ code: f.properties.EXIT_CODE.replace('Exit ', ''), at: f.geometry.coordinates.slice(0, 2) })),
+  exits: exitsOf('ORCHARD MRT STATION'),
   ways: orchard,
 }));
 console.log(`osm.json: ${orchard.length} ways`);
+
+console.log('Dhoby Ghaut underground');
+const DHOBY = {
+  outline: 1359074611, b1: 1359074612, b2: 1359074613,
+  // Escalators between the B2 halls and the B3 transfer hall.
+  escalators: [1359835704, 1359835705, 1358516807, 1358516808, 1358516809, 1358516810, 1358516816],
+};
+const parts = await overpass(`way(id:${Object.values(DHOBY).flat().join(',')});out geom;`);
+const lineOf = id => parts.find(w => w.id === id).geometry.map(p => [p.lon, p.lat]);
+await mkdir('src/dhoby', { recursive: true });
+await writeFile('src/dhoby/osm.json', JSON.stringify({
+  exits: exitsOf('DHOBY GHAUT MRT STATION'),
+  outline: lineOf(DHOBY.outline), b1: lineOf(DHOBY.b1), b2: lineOf(DHOBY.b2),
+  escalators: DHOBY.escalators.map(lineOf),
+}));
+console.log(`osm.json: ${parts.length} ways`);
+
+console.log('Bugis, Bayfront and Chinatown underground');
+const OUTLINES = { bugis: ['BUGIS MRT STATION', 743564833], bayfront: ['BAYFRONT MRT STATION', 743622459], chinatown: ['CHINATOWN MRT STATION', 743599219] };
+// Exit H opened in February 2026 and is not in LTA's data yet. OpenStreetMap has it.
+const EXIT_H = 13568316676;
+const shells = await overpass(`way(id:${Object.values(OUTLINES).map(o => o[1]).join(',')});out geom;node(id:${EXIT_H});out;`);
+for (const [folder, [name, id]] of Object.entries(OUTLINES)) {
+  await mkdir(`src/${folder}`, { recursive: true });
+  const listed = exitsOf(name);
+  if (folder === 'chinatown' && !listed.some(e => e.code === 'H')) {
+    const h = shells.find(n => n.id === EXIT_H);
+    listed.push({ code: 'H', at: [h.lon, h.lat] });
+  }
+  await writeFile(`src/${folder}/osm.json`, JSON.stringify({ exits: listed, outline: shells.find(w => w.id === id).geometry.map(p => [p.lon, p.lat]) }));
+}
+console.log(`osm.json: ${Object.keys(OUTLINES).length} outlines`);

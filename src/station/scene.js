@@ -43,7 +43,8 @@ function sharedMaterials() {
 }
 
 // spec: zones (finish per zone), exitNames, openings, goals, decisions, labels, lights,
-// tactile, floorSigns (picture markers) with marker (draws one), crowd, standing, gateLight (per line), band (the name on the columns)
+// tactile, floorSigns (picture markers) with marker (draws one), crowd, standing, gateLight (per line), band (the name on the columns),
+// column ({ material, r } for a plain column), flap (gate flap material), props (draws anything else)
 // and signReach (how far away an exit can be and still be on a sign, in metres).
 export function createScene(plan, spec) {
   tex.reseed(7);
@@ -126,7 +127,7 @@ export function createScene(plan, spec) {
       const len = dist(a, c), at = d => [a[0] + (c[0] - a[0]) * d / len, a[1] + (c[1] - a[1]) * d / len];
       const n = [-(c[1] - a[1]) / len, (c[0] - a[0]) / len];      // into the hall
       const off = (p, d) => [p[0] + n[0] * d, p[1] + n[1] * d];
-      const zone = plan.zoneAt(off(at(len / 2), 0.3)) || fallback, look = zones[zone], wall = look.wall, roof = look.height;
+      const zone = plan.zoneAt(off(at(len / 2), 0.3)) || fallback, look = zones[zone], wall = look.wallAt?.(at(len / 2)) || look.wall, roof = look.height;
       const holes = openings.filter(o => o.hit?.wall === index).map(o => {
         const w = Math.min(o.w || 5, len - 0.5), mid = Math.max(w / 2 + 0.2, Math.min(len - w / 2 - 0.2, dist(a, o.hit.at)));
         return { o, from: mid - w / 2, to: mid + w / 2 };
@@ -274,7 +275,7 @@ export function createScene(plan, spec) {
       for (const s of [-1, 1]) {
         const z = s * 0.815, [p, q] = [local(g.at, g.turn, -0.115 * -s, z), local(g.at, g.turn, 0.115 * -s, z)];
         b.panel(lit, p, q, 0.12, 0.85);
-        b.quad(m.glass, ...[[0.12, -0.1, 0.35], [0.42, -0.1, 0.35], [0.42, -0.1, 0.92], [0.12, -0.1, 0.92]].map(([x, zz, y]) => { const c = local(g.at, g.turn, x * s, zz); return [c[0], y, c[1]]; }));
+        b.quad(spec.flap || m.glass, ...[[0.12, -0.1, 0.35], [0.42, -0.1, 0.35], [0.42, -0.1, 0.92], [0.12, -0.1, 0.92]].map(([x, zz, y]) => { const c = local(g.at, g.turn, x * s, zz); return [c[0], y, c[1]]; }));
       }
     }
     for (const r of plan.rails) {
@@ -294,6 +295,7 @@ export function createScene(plan, spec) {
       }
     }
     for (const c of plan.columns) {
+      if (spec.column) { b.cylinder(spec.column.material, c, spec.column.r, 0, TOP, 2); continue; }
       b.cylinder(m.steel, c, 0.42, 0, TOP, 2); b.cylinder(m.black, c, 0.45, 0, 0.18);
       b.cylinder(m.columnBand, c, 0.432, 1.75, 2.15, 2);
     }
@@ -425,6 +427,7 @@ export function createScene(plan, spec) {
   buildWalls(b, m, []);
   fittings(b, m);
   tactileTrail(b, m);
+  spec.props?.(b, m);
   root.add(b.build());
 
   const lampShape = new THREE.PlaneGeometry(1, 1).rotateX(Math.PI / 2);

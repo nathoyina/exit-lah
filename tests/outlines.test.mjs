@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { along, dist, pathLength } from '../src/station/plan.js';
+import { along, dist, local, pathLength } from '../src/station/plan.js';
 import { plan as bugis } from '../src/bugis/map.js';
 import { goals as bugisGoals } from '../src/bugis/scene.js';
 import { transfer } from '../src/bugis/walk.js';
@@ -9,7 +9,7 @@ import { goals as bayfrontGoals } from '../src/bayfront/scene.js';
 import { plan as buona } from '../src/buona/map.js';
 import { goals as buonaGoals } from '../src/buona/scene.js';
 import { startFor, transfer as buonaTransfer } from '../src/buona/walk.js';
-import { plan as jurong } from '../src/jurong/map.js';
+import { AXIS, plan as jurong, toHall } from '../src/jurong/map.js';
 import { goals as jurongGoals } from '../src/jurong/scene.js';
 
 for (const [name, plan, goals, lines, keys] of [
@@ -58,4 +58,21 @@ test('at Buona Vista East West Line riders reach the Circle Line side without ta
 
 test('every Jurong East platform escalator is inside the gates', () => {
   for (const e of jurong.escalators) assert.ok(jurong.isPaid(e.at));
+});
+
+test('at Jurong East, Exit D is a right turn after the gates and Exit A is straight on', () => {
+  for (const line of ['NS1', 'EW24']) {
+    const spots = code => {
+      const path = jurong.findPath(jurong.starts[line], jurongGoals[code]), total = pathLength(path);
+      return Array.from({ length: Math.floor(total) }, (_, d) => toHall(along(path, d)));
+    };
+    // The pink wall fills the corner, so nobody reaches D past z = 51 or A outside the passage.
+    assert.ok(spots('D').every(([, z]) => z < 51), `${line} to D cuts through the pink wall`);
+    assert.ok(spots('A').filter(([, z]) => z > 51 && z < 69).every(([x]) => x > -20.4 && x < -11), `${line} to A misses the passage`);
+  }
+  // Signs at these gates point right for B, C and D.
+  const gatesOut = local([0, -10], AXIS, -16.5, 36.5);
+  for (const code of 'BCD') assert.ok(toHall(along(jurong.findPath(gatesOut, jurongGoals[code]), 9))[0] > -10, `Exit ${code} is not to the right`);
+  const [counter] = jurong.counters, bank = jurong.gates.filter(g => Math.abs(g.turn - AXIS) < 0.01);
+  assert.ok(bank.length > 8 && bank.every(g => toHall(g.at)[0] > toHall(counter.at)[0]), 'Passenger Service is left of the gates');
 });

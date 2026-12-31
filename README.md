@@ -62,7 +62,8 @@ LTA's exit dataset has codes and coordinates but no place names. That is why the
 **Jurong East**
 
 - **Mapped:** exit positions (LTA), and the station outline and J-Walk decks to JEM and Westgate (OpenStreetMap). Both lines share the Level 2 hall. Walks to Exits C and D continue along the deck to the mall, up to 21 m past LTA's points.
-- **Estimated without photos:** fare gates, escalators, columns, signs, finishes and the edges of staff areas.
+- **Matched by eye to [Satvik Sinh's 3D walk](https://x.com/SatvikSinh1572/status/2137545558265122824):** the north-west gates, Passenger Service, ticket office, notices, pink wall and finishes on the way to Exits A and D. Sizes were judged from the video.
+- **Estimated:** the south-east gates near Exits B and C, escalators, other columns and the edges of staff areas.
 
 ## Layout
 

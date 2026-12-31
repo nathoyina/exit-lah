@@ -114,7 +114,7 @@ const stations=[
  ]},
  {name:"Jurong East",lta:"EWL/EW24-NS1",codes:["NS1","EW24"],color:"#d42e12",info:"https://landtransportguru.net/jurong-east-station/",
  note:"Exits A and B lead to the street. C and D stay on Level 2 and join the J-Walk. Platforms A and B open only at peak hours. Works for the Jurong Region Line may change paths around the station.",
- centre:"D",exits:{A:"Jurong Gateway Road",B:"Bus Interchange",C:"JEM",D:"Westgate"},
+ centre:"D",exits:{A:"Jurong Gateway Road",B:"JTC Summit",C:"JEM",D:"Westgate"},
  places:[
  ["JEM","C","The J-Walk deck opens straight into the mall at Level 2.","mall shopping ikea"],
  ["Shaw Theatres JEM","C","Go into JEM from the J-Walk and follow signs up to the cinema.","movie cinema"],
@@ -123,7 +123,7 @@ const stations=[
  ["Jurong Community Hospital","C","Stay on Level 2 and follow the J-Walk signs past JEM.","jch",{at:[464,-52]}],
  ["IMM","D","Stay on Level 2 and follow the J-Walk signs through Westgate to IMM.","outlet mall daiso",{at:[470,174]}],
  ["Perennial Business City","C","Follow the J-Walk signs past JEM.","big box",{at:[280,-156]}],
- ["Jurong East Bus Interchange","B","Go down at Exit B and follow the bus interchange signs.","bus terminal"],
+ ["Jurong East Bus Interchange","A","Go down at Exit A and follow the bus interchange signs.","bus terminal",{at:[-185,-120]}],
  ["Jurong Town Hall Bus Interchange","B","Go down at Exit B and follow the bus interchange signs.","causeway link johor jb bus"],
  ["JTC Summit","B","Go down to the street and follow signs for JTC Summit.","",{at:[-60,-224]}],
  ["International Business Park","B","Go down to the street and follow signs for International Business Park.","ibp"],

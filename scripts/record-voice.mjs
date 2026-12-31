@@ -1,7 +1,7 @@
 // Records the walking directions with Gemini TTS and saves them in public/voice, so
 // visitors play files instead of using the Gemini quota. Only missing lines are recorded.
 //   node --env-file=.env scripts/record-voice.mjs
-// Needs macOS for afconvert. Many lines share one request, because the free tier
+// Needs ffmpeg, or macOS for afconvert. Many lines share one request, because the free tier
 // allows few requests a day. Each clip is transcribed and compared before it is kept.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,9 +15,14 @@ const path = p => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const OUT = path('public/voice'), RAW = path('node_modules/.cache/voice'), INDEX = path('src/voice-files.json');
 const key = process.env.GEMINI_API_KEY;
 
+// Same format either way: AAC at 40 kbps.
+const encode = (from, to) => (process.platform === 'darwin'
+  ? execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '40000', from, to])
+  : execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', from, '-c:a', 'aac', '-b:a', '40k', '-movflags', '+faststart', to]));
+
 const slug = text => text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Spellings that would be misread aloud.
-const sayAs = text => text.replace(/\bSt\./, 'Street.').replace(/@/g, ' at ').replace(/\bDUO\b/g, 'Duo').replace(/\bB1\b/, 'B one');
+const sayAs = text => text.replace(/\bSt\./, 'Street.').replace(/@/g, ' at ').replace(/\bDUO\b/g, 'Duo').replace(/\bJEM\b/g, 'Jem').replace(/\bB1\b/, 'B one');
 
 async function gemini(model, body) {
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
@@ -95,7 +100,7 @@ async function listen(clips, models = LISTENERS) {
 
 const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13 };
 // Spellings that sound the same count as a match.
-const plain = text => sayAs(text).toLowerCase().replace(/[’']/g, '').replace(/\byouve\b/g, 'you').replace(/patterson/g, 'paterson').replace(/\bshops\b/g, 'shoppes').replace(/\bst\b/g, 'street').replace(/@/g, ' at ')
+const plain = text => sayAs(text).toLowerCase().replace(/[’']/g, '').replace(/\byouve\b/g, 'you').replace(/patterson/g, 'paterson').replace(/\bgem\b/g, 'jem').replace(/\bshops\b/g, 'shoppes').replace(/\bst\b/g, 'street').replace(/@/g, ' at ')
   .replace(/[a-z]+/g, w => NUMBERS[w] ?? w).replace(/[^a-z0-9]+/g, '');
 
 async function main() {
@@ -109,7 +114,7 @@ async function main() {
   const keep = (text, clip) => {
     const name = `${slug(text)}.m4a`, temp = `${RAW}/clip.wav`;
     writeFileSync(temp, wav(clip));
-    execFileSync('afconvert', ['-f', 'm4af', '-d', 'aac', '-b', '40000', temp, `${OUT}/${name}`]);
+    encode(temp, `${OUT}/${name}`);
     index[text] = name;
   };
   async function check(raw) {

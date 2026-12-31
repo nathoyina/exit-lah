@@ -1,6 +1,6 @@
 // The walking UI for stations drawn from real geometry: routing, guidance, map and
 // directions. Each station passes in its plan, wording and map view.
-/* global $, cam, station, dest, start, route:writable, walk:writable, paused:writable, arrived:writable, dirty:writable,
+/* global $, cam, station, stations, dest, start, route:writable, walk:writable, paused:writable, arrived:writable, dirty:writable,
    wasPaid:writable, action, badge, openBox, modal, beep, steps, choose, setLines, label, dot, needsRestart, voice, codes */
 import { spokenCue } from '../voice.js';
 import { along, dist, pathLength } from './plan.js';
@@ -14,11 +14,11 @@ const compass = (x, z) => ['north', 'north-east', 'east', 'south-east', 'south',
 // spec: plan, goals, exitNames, store (session key), lines ([code, label, colour]),
 // lineNames, platforms (first step per line), startsAt, overview (map view), landmarks
 // (walks that end past an exit), transfer (wording when the route changes halls inside
-// the gates), startFor (which start a walk uses, if not the line's own), firstStep, trains
+// the gates; also told the arrival line), level (title of the map), startFor (which start a walk uses, if not the line's own), firstStep, trains
 // (platform choice per line), startNames, picture, drawPicture and tag (picture signs),
 // sources and accuracy (what is measured and what is estimated).
 export function createWalk(spec) {
-  const { plan, goals, exitNames, store, lines, lineNames, platforms, startsAt = 'gates', overview, landmarks = {}, transfer, startFor, firstStep, trains = {}, startNames = {}, picture, drawPicture, tag, sources = '', accuracy } = spec;
+  const { plan, goals, exitNames, store, lines, lineNames, platforms, startsAt = 'gates', overview, landmarks = {}, transfer, startFor, firstStep, trains = {}, startNames = {}, level = 'Underground', picture, drawPicture, tag, sources = '', accuracy } = spec;
 
   let line = lines[0][0], train = '', total = 1, planned = null, onRoute = () => {}, onTarget = () => {};
   try { const saved = sessionStorage.getItem(store); if (lines.some(l => l[0] === saved)) line = saved; train = sessionStorage.getItem(`${store}-train`) || ''; } catch { /* storage is optional */ }
@@ -59,14 +59,14 @@ export function createWalk(spec) {
     const code = exitFor(dest), left = pathLength(route);
     if (arrived) return `You reached ${landmark()?.name || `Exit ${code}`}.`;
     if (route.length < 2) return 'No walking route from here. Restart the walk.';
-    if (plan.isPaid(here())) return `${transfer?.(route) ? transfer(route).cue : `Tap out, then follow ${signsFor(code)}`} Exit ${code}, ${exitNames[code]}.`;
+    if (plan.isPaid(here())) return `${transfer?.(route, line) ? transfer(route, line).cue : `Tap out, then follow ${signsFor(code)}`} Exit ${code}, ${exitNames[code]}.`;
     const more = `${tens(left)} m to go.`;
     if (landmark()) return `${landmark().guide(here(), code)} ${more}`;
     return `Follow ${signsFor(code)} Exit ${code}, ${exitNames[code]}. ${more}`;
   }
 
   function references() {
-    return `<p class="small">Sources: <a target="_blank" rel="noopener" href="${station.info}">${station.name} exit directory</a>${landmark()?.source || ''}${sources} · <a target="_blank" rel="noopener" href="${DATASET}">LTA exit positions</a> · Underground map © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>`;
+    return `<p class="small">Sources: <a target="_blank" rel="noopener" href="${station.info}">${station.name} exit directory</a>${landmark()?.source || ''}${sources} · <a target="_blank" rel="noopener" href="${DATASET}">LTA exit positions</a> · Station map © <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></p>`;
   }
 
   function drawPlan(canvas, big = canvas.width > 500) {
@@ -193,7 +193,7 @@ export function createWalk(spec) {
       $('#note').textContent = '3D needs WebGL · Showing the map';
     },
     overview() {
-      openBox(`${station.name} · Underground`, '<canvas id="large" width="900" height="900"></canvas><p class="small">North is up. Passages and exits are at true scale. Tap an exit to walk there.</p>' +
+      openBox(`${station.name} · ${level}`, '<canvas id="large" width="900" height="900"></canvas><p class="small">North is up. Passages and exits are at true scale. Tap an exit to walk there.</p>' +
         Object.keys(exitNames).map(c => `<button class="opt" data-e="${c}">${tag ? `<span>${station.exits[c]}<small>${tag(c)}</small></span>` : station.exits[c]}${badge(c)}</button>`).join('') + references());
       drawPlan($('#large'));
       document.querySelectorAll('[data-e]').forEach(b => { b.onclick = () => this.walkTo(b.dataset.e); });
@@ -210,14 +210,15 @@ export function createWalk(spec) {
         `<div class="row">${badge(code)} <strong>${dest[0]}</strong></div>` +
         (done ? `<p>${landmark()?.arrived?.(dest[0]) || last}</p>`
           : `<div class="arrivalInfo">Arriving on ${lineNames[line]} Line · ${line}<br>About ${tens(length)} m from the ${startNames[startKey()] || startsAt}, ${minutes(length)} min at walking pace</div>` +
-            `<ol><li>${firstStep?.(line, code, train) || platforms[line]}</li><li>${transfer?.(path)?.step || (picture?.(code) ? `Tap out and follow the ${picture(code)} signs to` : 'Tap out and look for')} <b>Exit ${code}</b>, ${station.exits[code]}.</li><li>${last}</li></ol>` +
+            `<ol><li>${firstStep?.(line, code, train) || platforms[line]}</li><li>${transfer?.(path, line)?.step || (picture?.(code) ? `Tap out and follow the ${picture(code)} signs to` : 'Tap out and look for')} <b>Exit ${code}</b>, ${station.exits[code]}.</li><li>${last}</li></ol>` +
             (extra().also ? `<p><b>Another way.</b> ${extra().also}</p>` : '')) +
         `<button class="primary" id="next">${done ? 'Choose another destination' : paused ? 'Resume walk' : 'Start auto-walk'}</button>` +
         `<p class="small">${station.note}</p>${references()}`);
       $('#next').onclick = () => { if (done) choose(station); else { modal.close(); $('#play').click(); } };
     },
     help() {
-      openBox('How to use Exit Lah!', '<p>Tap the destination to search any place in Singapore. Exit Lah! shows the exit to use. Bayfront, Bugis, Chinatown, Dhoby Ghaut and Orchard also have a 3D walk.</p><p>Use <b>Auto-walk</b>, or move with the joystick, WASD or arrow keys. Drag to look around. Auto-walk also reads the directions aloud. Tap <b>Next</b> to skip to the next direction at your own pace. Tap the speaker to turn sound on or off.</p><p><b>How real is ' + station.name + '?</b></p><p>' + accuracy + '</p><p>The map does not track you. Follow the signs in the station.</p>' + `<p>${station.note}</p>` + references());
+      const walks = stations.filter(s => s.ext).map(s => s.name).sort(), last = walks.pop();
+      openBox('How to use Exit Lah!', '<p>Tap the destination to search any place in Singapore. Exit Lah! shows the exit to use. ' + `${walks.join(', ')} and ${last}` + ' also have a 3D walk.</p><p>Use <b>Auto-walk</b>, or move with the joystick, WASD or arrow keys. Drag to look around. Auto-walk also reads the directions aloud. Tap <b>Next</b> to skip to the next direction at your own pace. Tap the speaker to turn sound on or off.</p><p><b>How real is ' + station.name + '?</b></p><p>' + accuracy + '</p><p>The map does not track you. Follow the signs in the station.</p>' + `<p>${station.note}</p>` + references());
     },
   };
 }

@@ -12,13 +12,17 @@ import { createBayfront } from './bayfront/scene.js';
 import { bayfrontWalk } from './bayfront/walk.js';
 import { createChinatown } from './chinatown/scene.js';
 import { chinatownWalk } from './chinatown/walk.js';
+import { createBuona } from './buona/scene.js';
+import { buonaWalk } from './buona/walk.js';
+import { createJurong } from './jurong/scene.js';
+import { jurongWalk } from './jurong/walk.js';
 import { finder } from './finder.js';
 import { voice } from './voice.js';
 
 window.finder = finder;
 window.voice = voice;
 // Every station with a 3D walk is drawn from real geometry.
-const mapped = { Orchard: [orchardWalk, createOrchard], 'Dhoby Ghaut': [dhobyWalk, createDhoby], Bugis: [bugisWalk, createBugis], Bayfront: [bayfrontWalk, createBayfront], Chinatown: [chinatownWalk, createChinatown] };
+const mapped = { Orchard: [orchardWalk, createOrchard], 'Dhoby Ghaut': [dhobyWalk, createDhoby], Bugis: [bugisWalk, createBugis], Bayfront: [bayfrontWalk, createBayfront], Chinatown: [chinatownWalk, createChinatown], 'Buona Vista': [buonaWalk, createBuona], 'Jurong East': [jurongWalk, createJurong] };
 for (const s of stations) if (mapped[s.name]) s.ext = mapped[s.name][0]();
 
 let view = null;

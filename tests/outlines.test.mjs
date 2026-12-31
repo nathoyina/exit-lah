@@ -6,10 +6,17 @@ import { goals as bugisGoals } from '../src/bugis/scene.js';
 import { transfer } from '../src/bugis/walk.js';
 import { plan as bayfront } from '../src/bayfront/map.js';
 import { goals as bayfrontGoals } from '../src/bayfront/scene.js';
+import { plan as buona } from '../src/buona/map.js';
+import { goals as buonaGoals } from '../src/buona/scene.js';
+import { startFor, transfer as buonaTransfer } from '../src/buona/walk.js';
+import { plan as jurong } from '../src/jurong/map.js';
+import { goals as jurongGoals } from '../src/jurong/scene.js';
 
 for (const [name, plan, goals, lines, keys] of [
   ['Bugis', bugis, bugisGoals, ['EW12', 'DT14'], 'A B C D E F G'],
   ['Bayfront', bayfront, bayfrontGoals, ['DT16', 'CC34'], 'A B C D E gardens'],
+  ['Buona Vista', buona, buonaGoals, ['EW21', 'CC22'], 'A B C D'],
+  ['Jurong East', jurong, jurongGoals, ['NS1', 'EW24'], 'A B C D'],
 ]) {
   test(`every ${name} exit is reached from both lines, on the floor and through a gate`, () => {
     assert.deepEqual(Object.keys(plan.starts), lines);
@@ -26,8 +33,8 @@ for (const [name, plan, goals, lines, keys] of [
       }
       assert.equal(crossings, 1, `${at} crosses the gate line ${crossings} times`);
     }
-    // Bugis A is published at the top of its stairs, and Bayfront D in mid-hall. Both walks end at the way out.
-    const far = { 'Bugis A': 27, 'Bayfront D': 21 };
+    // LTA puts Bugis F inside DUO, Bayfront D in mid-hall and Jurong East C part-way along its deck. Those walks end at the way out.
+    const far = { 'Bugis F': 21, 'Bayfront D': 21, 'Jurong East C': 22 };
     for (const [code, p] of Object.entries(plan.exits)) assert.ok(dist(goals[code], p) < (far[`${name} ${code}`] || 17), `Exit ${code}: ${dist(goals[code], p)} m`);
   });
 }
@@ -40,4 +47,15 @@ test('at Bugis the arrival line decides which exits need the walkway', () => {
 
 test('at Bayfront both lines share one hall', () => {
   assert.deepEqual(bayfront.starts.DT16, bayfront.starts.CC34);
+});
+
+test('at Buona Vista East West Line riders reach the Circle Line side without tapping out first', () => {
+  const cue = (line, code) => buonaTransfer(buona.findPath(buona.starts[startFor(line, code)], buonaGoals[code]), line)?.cue || '';
+  assert.deepEqual([...'ABCD'].map(code => startFor('EW21', code)), ['EW21', 'EW21', 'CC22', 'CC22']);
+  for (const code of 'CD') { assert.match(cue('EW21', code), /transfer signs/); assert.equal(cue('CC22', code), ''); }
+  for (const code of 'AB') { assert.match(cue('CC22', code), /East West Line side/); assert.equal(cue('EW21', code), ''); }
+});
+
+test('every Jurong East platform escalator is inside the gates', () => {
+  for (const e of jurong.escalators) assert.ok(jurong.isPaid(e.at));
 });

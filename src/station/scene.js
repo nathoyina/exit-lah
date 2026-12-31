@@ -43,10 +43,11 @@ function sharedMaterials() {
 }
 
 // spec: zones (finish per zone), exitNames, openings, goals, decisions, labels, lights,
-// tactile, floorSigns (picture markers) with marker (draws one), crowd, standing, gateLight (per line) and band (the name on the columns).
+// tactile, floorSigns (picture markers) with marker (draws one), crowd, standing, gateLight (per line), band (the name on the columns)
+// and signReach (how far away an exit can be and still be on a sign, in metres).
 export function createScene(plan, spec) {
   tex.reseed(7);
-  const zones = spec.zones(), { exitNames, openings, decisions, labels = {}, goals } = spec;
+  const zones = spec.zones(), { exitNames, openings, decisions, labels = {}, goals, signReach = 190 } = spec, fallback = plan.otherZone || 'mall';
 
   // Fixtures: [centre, bearing, width, length, zone]
   function layLights() {
@@ -125,7 +126,7 @@ export function createScene(plan, spec) {
       const len = dist(a, c), at = d => [a[0] + (c[0] - a[0]) * d / len, a[1] + (c[1] - a[1]) * d / len];
       const n = [-(c[1] - a[1]) / len, (c[0] - a[0]) / len];      // into the hall
       const off = (p, d) => [p[0] + n[0] * d, p[1] + n[1] * d];
-      const zone = plan.zoneAt(off(at(len / 2), 0.3)) || 'mall', look = zones[zone], wall = look.wall, roof = look.height;
+      const zone = plan.zoneAt(off(at(len / 2), 0.3)) || fallback, look = zones[zone], wall = look.wall, roof = look.height;
       const holes = openings.filter(o => o.hit?.wall === index).map(o => {
         const w = Math.min(o.w || 5, len - 0.5), mid = Math.max(w / 2 + 0.2, Math.min(len - w / 2 - 0.2, dist(a, o.hit.at)));
         return { o, from: mid - w / 2, to: mid + w / 2 };
@@ -157,7 +158,7 @@ export function createScene(plan, spec) {
         if (h.o) opening(b, m, h.o, p, q, off); else shop(b, m, h.shop, p, q, off);
       }
       // Lit posters on long blank walls.
-      if (!look.shops || len > 60) for (let d = 5; d < len - 4; d += look.posters || 13) {
+      if (look.posters !== false && (!look.shops || len > 60)) for (let d = 5; d < len - 4; d += look.posters || 13) {
         if (holes.some(h => d + 1.3 > h.from - 0.8 && d - 1.3 < h.to + 0.8)) continue;
         const i = index * 3 + Math.round(d), [p, q] = [at(d - 0.62), at(d + 0.62)];
         b.panel(m.dark, off(at(d - 0.7), 0.05), off(at(d + 0.7), 0.05), 0.62, 2.58);
@@ -188,17 +189,21 @@ export function createScene(plan, spec) {
   }
 
   function opening(b, m, o, p, q, off) {
-    const deep = o.kind === 'street' ? 7.5 : 4.5, [P, Q] = [off(p, -deep), off(q, -deep)];
+    // Underground exits climb to the street; elevated ones go down to it.
+    const step = { street: 0.22, down: -0.22 }[o.kind], base = step < 0 ? 20 * step : 0;
+    const deep = step ? 7.5 : 4.5, [P, Q] = [off(p, -deep), off(q, -deep)];
     const w = dist(p, q), along = [(q[0] - p[0]) / w, (q[1] - p[1]) / w], at = (x, z) => [p[0] + along[0] * x, p[1] + along[1] * x].map((v, i) => v + (off([0, 0], -z))[i]);
-    const side = o.kind === 'street' ? m.white : m.cream, roof = o.kind === 'street' ? 6.5 : 2.9;
-    b.panel(side, p, P, 0, roof, [[0, 0], [1.6, 0], [1.6, 1], [0, 1]]);
-    b.panel(side, Q, q, 0, roof, [[0, 0], [1.6, 0], [1.6, 1], [0, 1]]);
-    b.quad(m.shopFloor, [p[0], 0.004, p[1]], [q[0], 0.004, q[1]], [Q[0], 0.004, Q[1]], [P[0], 0.004, P[1]], [[0, 0], [2, 0], [2, 2], [0, 2]]);
+    const side = step ? m.white : m.cream, roof = step > 0 ? 6.5 : step ? 3.4 : 2.9;
+    b.panel(side, p, P, base, roof, [[0, 0], [1.6, 0], [1.6, 1], [0, 1]]);
+    b.panel(side, Q, q, base, roof, [[0, 0], [1.6, 0], [1.6, 1], [0, 1]]);
+    const [S, T] = step < 0 ? [off(p, -1.2), off(q, -1.2)] : [P, Q];
+    b.quad(m.shopFloor, [p[0], 0.004, p[1]], [q[0], 0.004, q[1]], [T[0], 0.004, T[1]], [S[0], 0.004, S[1]], [[0, 0], [2, 0], [2, 2], [0, 2]]);
     frame(b, m, p, q, off);
-    if (o.kind === 'street') {
-      b.panel(m.daylight, P, Q, 0, roof);
-      // Two flights of escalator with stairs between, rising towards daylight.
-      const n = 20, run = (deep - 1.2) / n, rise = 0.22;
+    if (step) {
+      b.panel(m.daylight, P, Q, base, roof);
+      if (step < 0) b.quad(m.white, [p[0], roof, p[1]], [q[0], roof, q[1]], [Q[0], roof, Q[1]], [P[0], roof, P[1]]);
+      // Two flights of escalator with stairs between, heading towards daylight.
+      const n = 20, run = (deep - 1.2) / n, rise = step;
       for (let i = 0; i < n; i++) {
         const z = 1.2 + i * run, y = (i + 1) * rise;
         for (const [x, X, mat] of [[0.3, 1.45, m.treads], [1.7, w - 1.7, m.white], [w - 1.45, w - 0.3, m.treads]]) {
@@ -247,7 +252,7 @@ export function createScene(plan, spec) {
       const length = pathLength(path), look = along(path, Math.min(length, 9));
       let turn = Math.atan2(look[0] - from[0], look[1] - from[1]) - face;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      if (Math.abs(turn) > 2.1 || length > 190 || length < 2.5) continue;
+      if (Math.abs(turn) > 2.1 || length > signReach || length < 2.5) continue;
       seen.push({ key, length, turn: Math.round(turn / (Math.PI / 4)) * Math.PI / 4 });
     }
     const near = seen.sort((a, b) => a.length - b.length).slice(0, 7), groups = new Map();
@@ -293,6 +298,7 @@ export function createScene(plan, spec) {
       b.cylinder(m.columnBand, c, 0.432, 1.75, 2.15, 2);
     }
     for (const e of plan.escalators) {
+      if (e.up) { climb(b, m, e); continue; }
       b.box(m.black, oriented(e.at, e.w, e.d, e.turn), 0, 0.03);
       const lanes = Math.max(1, Math.round(e.w / 1.4)), edge = e.w / 2 - 0.05;
       for (let i = 0; i < lanes; i++) { const x = (i - (lanes - 1) / 2) * 1.5; b.box(m.treads, oriented(local(e.at, e.turn, x, 0), 1, e.d - 1, e.turn), 0.03, 0.05, { uv: FLIP }); }
@@ -301,6 +307,21 @@ export function createScene(plan, spec) {
         const [p, q] = [local(e.at, e.turn, x, -e.d / 2), local(e.at, e.turn, x, e.d / 2)];
         b.panel(m.glass, p, q, 0, 0.98); b.box(m.rubber, oriented(local(e.at, e.turn, x, 0), 0.09, e.d, e.turn), 0.98, 1.06);
       }
+    }
+  }
+
+  // Escalators from an elevated concourse up to the platforms.
+  function climb(b, m, e) {
+    const at = (x, k, y) => { const p = local(e.at, e.turn, x, (k - 0.5) * e.d); return [p[0], y, p[1]]; };
+    for (const x of [-1.5, 0, 1.5]) for (let i = 0; i < 24; i++) {
+      const [k, K, y, Y] = [i / 24, (i + 1) / 24, i / 24 * TOP, (i + 1) / 24 * TOP];
+      b.quad(m.treads, at(x - 0.5, k, y), at(x + 0.5, k, y), at(x + 0.5, k, Y), at(x - 0.5, k, Y), [[0, 0], [1, 0], [1, 0.16], [0, 0.16]]);
+      b.quad(m.treads, at(x - 0.5, k, Y), at(x + 0.5, k, Y), at(x + 0.5, K, Y), at(x - 0.5, K, Y), [[0, 1], [1, 1], [1, 0.2], [0, 0.2]]);
+    }
+    for (const x of [-2.05, -0.75, 0.75, 2.05]) {
+      b.quad(m.steel, at(x, 0, 0), at(x, 1, 0), at(x, 1, TOP), at(x, 0, 0.1));
+      b.quad(m.glass, at(x, 0, 0), at(x, 1, TOP), at(x, 1, TOP + 1), at(x, 0, 1));
+      b.quad(m.rubber, at(x - 0.05, 0, 1), at(x + 0.05, 0, 1), at(x + 0.05, 1, TOP + 1), at(x - 0.05, 1, TOP + 1));
     }
   }
 
@@ -431,7 +452,7 @@ export function createScene(plan, spec) {
     decisions.forEach((d, i) => {
       if (!groupsAt[i].length) return;
       const { map, aspect } = tex.directionSign(groupsAt[i], code);
-      const zone = plan.zoneAt(d.at) || 'mall', w = Math.min(d.width || 6.2, aspect * 0.46), h = w / aspect;
+      const zone = plan.zoneAt(d.at) || fallback, w = Math.min(d.width || 6.2, aspect * 0.46), h = w / aspect;
       hangingSign(s, m, d.at, d.face, map, w, h, Math.min(2.42, zones[zone].height - h - 0.12));
     });
     for (const o of openings) if (o.code && o.side) {

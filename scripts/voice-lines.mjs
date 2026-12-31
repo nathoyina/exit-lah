@@ -43,6 +43,8 @@ export async function eachWalk(visit) {
     Bugis: ['bugis', 'bugis-line', ['EW12', 'DT14']],
     Bayfront: ['bayfront', 'bayfront-line', ['DT16', 'CC34']],
     Chinatown: ['chinatown', 'chinatown-line', ['NE4', 'DT19'], ['', 'C', 'D']],
+    'Buona Vista': ['buona', 'buona-line', ['EW21', 'CC22']],
+    'Jurong East': ['jurong', 'jurong-line', ['NS1', 'EW24']],
   };
   for (const [name, [folder, key, arrivals, trains = ['']]] of Object.entries(walks)) {
     const create = (await import(`../src/${folder}/walk.js`))[`${folder}Walk`];

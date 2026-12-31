@@ -43,10 +43,11 @@ function sharedMaterials() {
 }
 
 // spec: zones (finish per zone), exitNames, openings, goals, decisions, labels, lights,
-// tactile, floorSigns (picture markers) with marker (draws one), crowd, standing, gateLight (per line) and band (the name on the columns).
+// tactile, floorSigns (picture markers) with marker (draws one), crowd, standing, gateLight (per line), band (the name on the columns)
+// and signReach (how far away an exit can be and still be on a sign, in metres).
 export function createScene(plan, spec) {
   tex.reseed(7);
-  const zones = spec.zones(), { exitNames, openings, decisions, labels = {}, goals } = spec, fallback = plan.otherZone || 'mall';
+  const zones = spec.zones(), { exitNames, openings, decisions, labels = {}, goals, signReach = 190 } = spec, fallback = plan.otherZone || 'mall';
 
   // Fixtures: [centre, bearing, width, length, zone]
   function layLights() {
@@ -251,7 +252,7 @@ export function createScene(plan, spec) {
       const length = pathLength(path), look = along(path, Math.min(length, 9));
       let turn = Math.atan2(look[0] - from[0], look[1] - from[1]) - face;
       turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-      if (Math.abs(turn) > 2.1 || length > 190 || length < 2.5) continue;
+      if (Math.abs(turn) > 2.1 || length > signReach || length < 2.5) continue;
       seen.push({ key, length, turn: Math.round(turn / (Math.PI / 4)) * Math.PI / 4 });
     }
     const near = seen.sort((a, b) => a.length - b.length).slice(0, 7), groups = new Map();

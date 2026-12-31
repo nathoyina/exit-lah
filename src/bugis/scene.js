@@ -52,6 +52,7 @@ function zones() {
 
 export const createBugis = () => createScene(plan, {
   zones, exitNames: EXIT_NAMES, openings: OPENINGS, decisions: DECISIONS, goals,
+  signReach: 260,   // the two halls are far apart, and signs name exits in both
   gateLight: { EW12: '#25b34b', DT14: '#25b34b' },
   band: { name: 'Bugis', bg: '#16323d', chip: { text: 'EW12 DT14', color: '#038153' } },
   paidFloor: {

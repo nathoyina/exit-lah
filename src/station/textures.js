@@ -229,6 +229,22 @@ export const boothInside = () => canvasTexture(768, 256, (g, w, h) => {
   g.fillStyle = '#43484c'; g.fillRect(0, 226, w, 30);
 }, { repeat: false });
 
+// Side of an elevated station: a solid parapet with sky and trees above it.
+export const openSide = () => canvasTexture(1024, 1024, (g, w, h) => {
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.7);
+  sky.addColorStop(0, '#a9cbe6'); sky.addColorStop(1, '#e8f1f5'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) {
+    const x = i * w / 9, top = h * (0.34 + rnd() * 0.2);
+    g.fillStyle = ['#c3ccd2', '#b6c1c9', '#ced4d6'][i % 3]; g.fillRect(x + 8, top, w / 9 - 20, h);
+    g.fillStyle = '#93a3af'; for (let y = top + 16; y < h * 0.7; y += 22) g.fillRect(x + 16, y, w / 9 - 36, 8);
+  }
+  for (let i = 0; i < 260; i++) { g.fillStyle = ['#5f8a5a', '#6f9a62', '#4f7a52'][i % 3]; g.beginPath(); g.arc(rnd() * w, h * (0.61 + rnd() * 0.12), 12 + rnd() * 22, 0, 7); g.fill(); }
+  g.fillStyle = '#c9c6be'; g.fillRect(0, h * 0.7, w, h * 0.3);
+  g.fillStyle = '#aaa79f'; for (let x = 0; x < w; x += 256) g.fillRect(x, h * 0.7, 4, h * 0.3);
+  g.fillStyle = '#8b9196'; g.fillRect(0, h * 0.685, w, 18);
+  g.fillStyle = '#d8dadb'; for (let x = 0; x < w; x += 512) g.fillRect(x, 0, 26, h * 0.7);
+});
+
 // Wall panel looks shared by several halls.
 export const WHITE = { base: '#e4e3de', seam: '#8f8f8a', cols: 4, rows: 2, shine: 0.12 };
 export const CREAM = { base: '#cfc3ae', seam: '#8c806c', cols: 2, rows: 3, shine: 0.13, speck: 9000 };

@@ -19,14 +19,14 @@ const stations=[
  places:[
  ["Bugis Junction","C","Take the escalator to the mall link at B1. The link normally opens 6 am to midnight.","mall shopping"],
  ["Bugis Street","A","Go up to the street. Exit A has no lift.","market"],
- ["Raffles Hospital","B","Go up to the street. The hospital is to the north-east.","",{at:[61,139]}],
- ["Sultan Mosque","B","Go up to the street. The mosque is to the north-east, in Kampong Gelam.","haji lane kampong glam arab street masjid",{at:[266,257]}],
- ["National Library","C","The library is to the south-west, past Bugis Junction. Exit C has no lift.","nlb",{at:[-262,-252]}],
+ ["Raffles Hospital","B","Go up to the street. The hospital is to the north-east.","",{at:[72,150]}],
+ ["Sultan Mosque","B","Go up to the street. The mosque is to the north-east, in Kampong Gelam.","haji lane kampong glam arab street masjid",{at:[277,268]}],
+ ["National Library","C","The library is to the south-west, past Bugis Junction. Exit C has no lift.","nlb",{at:[-251,-241]}],
  ["Tan Quee Lan Street","D","Go up to the street.","beach road"],
- ["DUO Galleria","E","The exit connects to DUO at B1.","andaz",{at:[139,-3]}],
- ["DUO Tower","F","The exit connects to DUO at B2.","",{at:[131,-76]}],
- ["Guoco Midtown","G","The exit connects to Guoco Midtown at B1.","midtown ii",{at:[154,-283]}],
- ["Bugis+","C","Go through Bugis Junction, then across to Bugis+.","bugis plus",{at:[-270,-25]}]
+ ["DUO Galleria","E","The exit connects to DUO at B1.","andaz",{at:[150,8]}],
+ ["DUO Tower","F","The exit connects to DUO at B2.","",{at:[142,-65]}],
+ ["Guoco Midtown","G","The exit connects to Guoco Midtown at B1.","midtown ii",{at:[165,-272]}],
+ ["Bugis+","C","Go through Bugis Junction, then across to Bugis+.","bugis plus",{at:[-259,-14]}]
  ]},
  {name:"Chinatown",lta:"NEL/NE4-DT19",codes:["NE4","DT19"],color:"#803b98",info:"https://landtransportguru.net/chinatown-station/",
  note:"A, C, D and E are on the North East Line side. F, G and H are on the Downtown Line side. Exits C and F have street lifts. Exit G is normally open 10 am to 10 pm.",
@@ -92,6 +92,46 @@ const stations=[
  ["Parklane Shopping Mall","A","Go up to the street.","selegie",{at:[427,138]}],
  ["Fort Canning Park","A","Go up to the street. The park is on the hill to the south.","battlebox",{at:[122,-593]}],
  ["MacDonald House","F","Go up through The Atrium@Orchard to the street.",""]
+ ]},
+ {name:"Buona Vista",lta:"CCL/CC22-EW21",codes:["EW21","CC22"],color:"#008460",info:"https://landtransportguru.net/buona-vista-station/",
+ note:"A and B are on the East West Line side. C and D are on the Circle Line side. Exit B is a footbridge with stairs and is not barrier-free.",
+ centre:"C",exits:{A:"Commonwealth Avenue West",B:"North Buona Vista Road",C:"Rochester Park",D:"The Metropolis"},
+ places:[
+ ["The Star Vista","C","Follow the signs for The Star Vista on the west side of the station.","mall shopping cinema",{at:[-207,-28]}],
+ ["The Star Performing Arts Centre","C","Follow the signs for The Star. The theatre is above The Star Vista.","star theatre theater concert",{at:[-207,-28]}],
+ ["Rochester Mall","C","Walk along Rochester Park towards the mall.","",{at:[-256,-137]}],
+ ["Park Avenue Rochester","C","Walk along Rochester Park towards the hotel.","hotel",{at:[-178,-202]}],
+ ["The Metropolis","D","Exit D opens beside The Metropolis.","tower office"],
+ ["Ministry of Education HQ","D","Walk south along North Buona Vista Road.","moe",{at:[40,-171]}],
+ ["Biopolis","D","Walk past The Metropolis towards Biopolis.","helios chromos matrix genome centros",{at:[130,-266]}],
+ ["one-north Park","D","Walk south towards one-north Park.","",{at:[-18,-388]}],
+ ["NTU@one-north","D","Walk south along North Buona Vista Road.","ntu alumni house",{at:[-70,-345]}],
+ ["Ghim Moh Market","A","Go down to Commonwealth Avenue West and walk towards Ghim Moh Road.","hawker food centre",{at:[-237,453]}],
+ ["Buona Vista Community Club","A","Go down to Commonwealth Avenue West and follow street signs.","cc",{at:[239,252]}],
+ ["Commonwealth Avenue West","A","Go down to the street on the north side of the station."],
+ ["Holland Drive Market","B","Cross the footbridge and walk towards Holland Drive.","hawker food centre",{at:[282,143],also:"Exit B has stairs only. Exit A is the closest barrier-free exit."}],
+ ["North Buona Vista Road (east side)","B","Take the stairs down from the footbridge.","bridge"]
+ ]},
+ {name:"Jurong East",lta:"EWL/EW24-NS1",codes:["NS1","EW24"],color:"#d42e12",info:"https://landtransportguru.net/jurong-east-station/",
+ note:"Exits A and B lead to the street. C and D stay on Level 2 and join the J-Walk. Platforms A and B open only at peak hours. Works for the Jurong Region Line may change paths around the station.",
+ centre:"D",exits:{A:"Jurong Gateway Road",B:"Bus Interchange",C:"JEM",D:"Westgate"},
+ places:[
+ ["JEM","C","The J-Walk deck opens straight into the mall at Level 2.","mall shopping ikea"],
+ ["Shaw Theatres JEM","C","Go into JEM from the J-Walk and follow signs up to the cinema.","movie cinema"],
+ ["Westgate","D","The J-Walk deck opens straight into the mall at Level 2.","mall shopping isetan"],
+ ["Ng Teng Fong General Hospital","D","Stay on Level 2 and follow the J-Walk signs through Westgate.","ntfgh",{at:[348,22]}],
+ ["Jurong Community Hospital","C","Stay on Level 2 and follow the J-Walk signs past JEM.","jch",{at:[464,-52]}],
+ ["IMM","D","Stay on Level 2 and follow the J-Walk signs through Westgate to IMM.","outlet mall daiso",{at:[470,174]}],
+ ["Perennial Business City","C","Follow the J-Walk signs past JEM.","big box",{at:[280,-156]}],
+ ["Jurong East Bus Interchange","B","Go down at Exit B and follow the bus interchange signs.","bus terminal"],
+ ["Jurong Town Hall Bus Interchange","B","Go down at Exit B and follow the bus interchange signs.","causeway link johor jb bus"],
+ ["JTC Summit","B","Go down to the street and follow signs for JTC Summit.","",{at:[-60,-224]}],
+ ["International Business Park","B","Go down to the street and follow signs for International Business Park.","ibp"],
+ ["Jurong Regional Library","A","Go down to the street and walk west along Jurong Gateway Road.","jrl",{at:[-315,-52]}],
+ ["Science Centre Singapore","A","Go down to the street and walk west towards Science Centre Road.","snow city omni theatre kidsstop",{at:[-707,-36]}],
+ ["CPF Jurong Building","A","Go down to the street and follow signs for the CPF building.","",{at:[-286,200]}],
+ ["Al-Mukminin Mosque","A","Go down to the street and walk north.","masjid",{at:[-98,653]}],
+ ["Jurong Gateway Road","A","Go down to the street on the west side of the station.","hawker food"]
  ]}
 ];
 let station=stations[3],dest=station.places[0],exitPos={},people=[],props=[],art={},route=[],walk=false,arrived=false;

@@ -2,7 +2,7 @@
 //   public/data/finder.json  every MRT exit in Singapore + named places near one
 //   src/orchard/osm.json     the underground passages around Orchard station
 //   src/dhoby/osm.json       the floor outlines of Dhoby Ghaut station
-//   src/{bugis,bayfront,chinatown}/osm.json   the outlines of those stations
+//   src/{bugis,bayfront,chinatown,buona,jurong}/osm.json   the outlines of those stations
 // Pass --underground to refresh only the station files.
 //
 // Sources
@@ -107,18 +107,31 @@ await writeFile('src/dhoby/osm.json', JSON.stringify({
 }));
 console.log(`osm.json: ${parts.length} ways`);
 
-console.log('Bugis, Bayfront and Chinatown underground');
-const OUTLINES = { bugis: ['BUGIS MRT STATION', 743564833], bayfront: ['BAYFRONT MRT STATION', 743622459], chinatown: ['CHINATOWN MRT STATION', 743599219] };
+console.log('Other mapped stations');
+// Each station's outline, plus any other ways and nodes its plan uses.
+const OUTLINES = {
+  // Exits A and B come up inside their own buildings.
+  bugis: { name: 'BUGIS', outline: 743564833, stairsA: 166554010, stairsB: 164882623 },
+  bayfront: { name: 'BAYFRONT', outline: 743622459 },
+  chinatown: { name: 'CHINATOWN', outline: 743599219 },
+  // The covered walkway to Exit C, the footbridge to Exit B and the bridge's far end.
+  buona: { name: 'BUONA VISTA', outline: 823046125, walkway: 1324367653, bridge: 188868695, bridgeEnd: 1995044997 },
+  // The J-Walk decks into JEM and Westgate.
+  jurong: { name: 'JURONG EAST', outline: 33737976, jem: 329103215, westgate: 329103216 },
+};
 // Exit H opened in February 2026 and is not in LTA's data yet. OpenStreetMap has it.
 const EXIT_H = 13568316676;
-const shells = await overpass(`way(id:${Object.values(OUTLINES).map(o => o[1]).join(',')});out geom;node(id:${EXIT_H});out;`);
-for (const [folder, [name, id]] of Object.entries(OUTLINES)) {
+const ids = Object.values(OUTLINES).flatMap(({ name, ...parts }) => Object.values(parts));
+const shells = await overpass(`way(id:${ids});out geom;node(id:${[...ids, EXIT_H]});out;`);
+const shapeOf = id => {
+  const found = shells.find(e => e.id === id);
+  if (!found) throw Error(`OpenStreetMap no longer has ${id}`);
+  return found.geometry ? found.geometry.map(p => [p.lon, p.lat]) : [found.lon, found.lat];
+};
+for (const [folder, { name, ...parts }] of Object.entries(OUTLINES)) {
   await mkdir(`src/${folder}`, { recursive: true });
-  const listed = exitsOf(name);
-  if (folder === 'chinatown' && !listed.some(e => e.code === 'H')) {
-    const h = shells.find(n => n.id === EXIT_H);
-    listed.push({ code: 'H', at: [h.lon, h.lat] });
-  }
-  await writeFile(`src/${folder}/osm.json`, JSON.stringify({ exits: listed, outline: shells.find(w => w.id === id).geometry.map(p => [p.lon, p.lat]) }));
+  const listed = exitsOf(`${name} MRT STATION`);
+  if (folder === 'chinatown' && !listed.some(e => e.code === 'H')) listed.push({ code: 'H', at: shapeOf(EXIT_H) });
+  await writeFile(`src/${folder}/osm.json`, JSON.stringify({ exits: listed, ...Object.fromEntries(Object.entries(parts).map(([key, id]) => [key, shapeOf(id)])) }));
 }
-console.log(`osm.json: ${Object.keys(OUTLINES).length} outlines`);
+console.log(`osm.json: ${Object.keys(OUTLINES).length} stations`);
